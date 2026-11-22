@@ -52,54 +52,63 @@
   </head>
   <body>
     <main>
-      <section class="hero" id="top">
+      <div class="cover" id="top">
         <img
-          class="hero-img"
-          src="ss0.jpg"
+          class="cover-img"
+          src="ss0.png"
           width="2400"
           height="1080"
-          alt="A cherry grove with a small village house, rendered with Mirai"
           fetchpriority="high"
+          alt="Medieval-style village towers behind wheat fields and hedges under a bright, cloudy blue sky"
         />
-        <div class="hero-text wrap">
-          <h1>Mirai</h1>
-        </div>
-      </section>
 
-      <section class="intro wrap">
-        <p class="lead">
-          A vibrant visual shader for Minecraft Bedrock that aims for a
-          realistic look.
-        </p>
-        <div>
-          <div class="actions">
-            <a class="btn btn-primary" href="#download">Download</a>
-            <a
-              class="btn"
-              href="https://github.com/bambosan/mirai"
-              target="_blank"
-              rel="noopener"
-              >View on GitHub</a
-            >
+        <section class="hero">
+          <div class="hero-text wrap">
+            <h1>Mirai</h1>
           </div>
-          <p class="meta">Version 4.0.0 for MCBE 26.60 to 26.62</p>
-        </div>
-      </section>
+        </section>
+
+        <section class="intro wrap">
+          <p class="lead">
+            A custom Vibrant Visual shaders for Minecraft Bedrock that aims for
+            a realistic look.
+          </p>
+          <div>
+            <div class="actions">
+              <a class="btn btn-primary" href="#download">Download</a>
+              <a
+                class="btn"
+                href="https://github.com/bambosan/mirai"
+                target="_blank"
+                rel="noopener"
+                >View on GitHub</a
+              >
+            </div>
+            <p class="meta">Version 4.1.0 for MCBE 26.60+ (not Preview)</p>
+          </div>
+        </section>
+      </div>
 
       <section class="section" id="about">
         <div class="wrap split">
           <h2>About</h2>
           <div class="prose">
             <p>
-              Mirai is a heavily modified vibrant visual pipeline. It rebuilds
-              54 materials for the
+              Mirai is a heavily modified
+              <a
+                href="https://minecraft.wiki/w/Vibrant_Visuals"
+                target="_blank"
+                rel="noopener"
+                >Vibrant Visual</a
+              >
+              pipeline, which rebuilds almost all its materials for the
               <a
                 href="https://minecraft.wiki/w/RenderDragon"
                 target="_blank"
                 rel="noopener"
                 >Render Dragon</a
               >
-              engine, aiming for realism and an atmospheric feel.
+              engine, aiming for realism look and an atmospheric feel.
             </p>
             <p>
               It's also a reboot of
@@ -121,7 +130,7 @@
             width="1600"
             height="720"
             loading="lazy"
-            alt="Village houses, wheat and cherry trees under a soft evening sky"
+            alt="Village houses and a farm pen beside a reflective pond, with a large oak tree casting shadows on the grass"
           />
           <img
             class="c-b"
@@ -129,15 +138,15 @@
             width="1600"
             height="720"
             loading="lazy"
-            alt="Tall grass and cherry trees in a hillside grove"
+            alt="Terraced hillside village with tall grass, red flowers and a cherry tree in soft evening light"
           />
           <img
             class="c-c"
-            src="ss3.jpg"
+            src="ss3.png"
             width="2400"
             height="1080"
             loading="lazy"
-            alt="Autumn trees in gold and red against a blue sky"
+            alt="Rainy, foggy village on a hillside overlooking flooded farmland, with rain ripples on the water"
           />
         </div>
       </section>
@@ -162,7 +171,10 @@
             </div>
             <div>
               <dt>Rain ripples</dt>
-              <dd>Circular waves that form on the surface of water when raindrops landed.</dd>
+              <dd>
+                Circular waves that form on the surface of water when raindrops
+                landed.
+              </dd>
             </div>
             <div>
               <dt>Better water caustics</dt>
@@ -181,9 +193,9 @@
               <dd>A clear view of everything above the water line.</dd>
             </div>
             <div>
-              <dt>Rain puddle</dt>
+              <dt>Rain wet</dt>
               <dd>
-                Puddles that form when it rains make the surface reflective.
+                An effect that makes surface look reflective when rains.
               </dd>
             </div>
             <div>
@@ -202,7 +214,8 @@
           <h2>Download</h2>
           <div class="prose">
             <p>
-              <strong>Version 4.0.0</strong> for MCBE: 26.60 and 26.62, release/stable only (not preview). Read the
+              <strong>Version 4.1.0</strong> for MCBE: 26.60+ release/stable
+              only (not preview). Read the
               <a
                 href="https://faizul726.github.io/blog/how-to-use-renderdragon-shaders/"
                 target="_blank"
@@ -216,10 +229,12 @@
                 If you combine Mirai with other packs, place it on top of them.
               </li>
               <li>
-                Volumetric clouds are NOT active by default. Check the pack's settings.
+                Volumetric clouds are NOT active by default. Check the pack's
+                settings.
               </li>
               <li>
-                Volumetric clouds are heavy stuff. Set Vibrant Visual resolution to 50% or below before activating!
+                Volumetric clouds are heavy stuff. Set Vibrant Visual resolution
+                to 50% or below before activating!
               </li>
               <li>
                 Mirai already supports colored lighting (flood/static light);
@@ -228,37 +243,14 @@
               </li>
             </ul>
 
-            <div class="os" id="android">
-              <h3>Android</h3>
-              <div class="actions">
-                <a
-                  class="btn btn-primary"
-                  href="https://github.com/bambosan/mirai/releases/download/4.0.0/mirai-android-4.0.0.mcpack"
-                  >Download</a
-                >
-              </div>
-            </div>
-
-            <div class="os" id="windows">
-              <h3>Windows</h3>
-              <div class="actions">
-                <a
-                  class="btn btn-primary"
-                  href="https://github.com/bambosan/mirai/releases/download/4.0.0/mirai-windows-4.0.0.mcpack"
-                  >Download</a
-                >
-              </div>
-            </div>
-
-            <div class="os" id="ios">
-              <h3>iOS</h3>
-              <div class="actions">
-                <a
-                  class="btn btn-primary"
-                  href="https://github.com/bambosan/mirai/releases/download/4.0.0/mirai-ios-4.0.0.mcpack"
-                  >Download</a
-                >
-              </div>
+            <div class="actions">
+              <a
+                class="btn btn-primary"
+                href="https://www.curseforge.com/minecraft-bedrock/texture-packs/mirai-shaders"
+                target="_blank"
+                rel="noopener"
+                >Download on CurseForge</a
+              >
             </div>
           </div>
         </div>
@@ -269,30 +261,51 @@
           <h2>Changelog</h2>
           <div class="prose log">
             <article>
-              <h3>4.0.0 <span class="tag">Latest</span></h3>
+              <h3>4.1.0 <span class="tag">Latest</span></h3>
               <br />
               <ul>
-                <li>Added support for MCBE 26.60+ (breaking changes)</li>
-                <li>Added realtime permeable volumetric cumulus clouds and its shadows</li>
-                <li>Added rain splash/ripples</li>
-                <li>Added anisotropy lighting to SSS</li>
+                <li>
+                  New fog system, added height fog that appear at morning, and
+                  increased rain fog
+                </li>
+                <li>New cirrus model and improve its lighting</li>
+                <li>New water extinction-scattering coefficient</li>
+                <li>New moon model (its full moon forever)</li>
+                <li>Increase local exposure, it doubles from the previous</li>
+                <li>Increase emissive material intensity</li>
+                <li>
+                  Increase cumulus clouds thickness, brighter shadow, smoother
+                  edge details
+                </li>
+                <li>Increase ozone absorption to atmosphere</li>
+                <li>
+                  Decrease rayleigh height, it makes zenith sky appear darker
+                  blue
+                </li>
+                <li>
+                  Improve rain ripples, now it not tiling (more random) both
+                  positions and animation
+                </li>
+                <li>Improve night sky and lighting</li>
+                <li>Reduce sun and moon size</li>
+                <li>
+                  Remove puddle map, now the surface is wet uniformly when rain
+                </li>
+                <li>Remove atmosphere ground to match fog on terrain</li>
+                <li>Tighten auto exposure low-high intensity</li>
+                <li>Fix tonemapping</li>
+                <li>Added dihering to SSR</li>
               </ul>
-              <h4>Changed</h4>
-              <ul>
-                <li>New puddle map</li>
-                <li>New cirrus model</li>
-                <li>Reduced border fog intensity</li>
-                <li>Reduced sky probe reflection intensity</li>
-                <li>Reduced water waves warp/parallax step</li>
-                <li>Adjusted sky ambient lighting intensity</li>
-                <li>Remove volumetric fog at night</li>
-              </ul>
+
               <h4>Known Bug</h4>
               <ul>
                 <li>
-                  Severe color banding on volumetric fog (Mojang moved the
-                  temporal accumulation for froxels but didn’t apply it to the
-                  stage where scattering and color are calculated)
+                  Color banding on volumetric fog (Mojang moved the temporal
+                  accumulation for froxels but didn’t apply it to the stage
+                  where scattering and color are calculated)
+                </li>
+                <li>
+                  Warden being black on some texture pack, included vanilla
                 </li>
               </ul>
               <h4>Limitation</h4>
@@ -309,6 +322,46 @@
               <summary>Older versions</summary>
 
               <article>
+                <h3>4.0.0</h3>
+                <br />
+                <ul>
+                  <li>Added support for MCBE 26.60+ (breaking changes)</li>
+                  <li>
+                    Added realtime permeable volumetric cumulus clouds and its
+                    shadows
+                  </li>
+                  <li>Added rain splash/ripples</li>
+                  <li>Added anisotropy lighting to SSS</li>
+                </ul>
+                <h4>Changed</h4>
+                <ul>
+                  <li>New puddle map</li>
+                  <li>New cirrus model</li>
+                  <li>Reduced border fog intensity</li>
+                  <li>Reduced sky probe reflection intensity</li>
+                  <li>Reduced water waves warp/parallax step</li>
+                  <li>Adjusted sky ambient lighting intensity</li>
+                  <li>Remove volumetric fog at night</li>
+                </ul>
+                <h4>Known Bug</h4>
+                <ul>
+                  <li>
+                    Severe color banding on volumetric fog (Mojang moved the
+                    temporal accumulation for froxels but didn’t apply it to the
+                    stage where scattering and color are calculated)
+                  </li>
+                </ul>
+                <h4>Limitation</h4>
+                <ul>
+                  <li>
+                    Objects that use forward rendering (e.g. glass, ice and
+                    banners) look distracting when viewed from underwater. This
+                    is inherent to deferred rendering, not a bug
+                  </li>
+                </ul>
+              </article>
+
+              <article>
                 <h3>3.1.0</h3>
                 <br />
                 <ul>
@@ -316,12 +369,12 @@
                   <li>New sky lightmap occlusion curve</li>
                   <li>New block lightmap curve and changed its intensity</li>
                   <li>
-                    Update the tonemapping; it now uses Rec. 709 directly and has
-                    no unnecessary color transform
+                    Update the tonemapping; it now uses Rec. 709 directly and
+                    has no unnecessary color transform
                   </li>
                   <li>
-                    Decrease puddle size, increase the threshold, and increase the
-                    intensity
+                    Decrease puddle size, increase the threshold, and increase
+                    the intensity
                   </li>
                   <li>Changed the sky atmosphere ground</li>
                   <li>Increase border fog intensity</li>
@@ -329,8 +382,8 @@
                   <li>Decrease volumetric fog transmittance</li>
                   <li>Simplify water surface wave normal caculations</li>
                   <li>
-                    Remove the ozone multiplier on transmittance calculations for
-                    surface lighting
+                    Remove the ozone multiplier on transmittance calculations
+                    for surface lighting
                   </li>
                 </ul>
                 <h4>Fixed</h4>
@@ -351,8 +404,8 @@
                 <ul>
                   <li>
                     Objects that use forward rendering (e.g. glass, ice and
-                    banners) look distracting when viewed from underwater. This is
-                    inherent to deferred rendering, not a bug
+                    banners) look distracting when viewed from underwater. This
+                    is inherent to deferred rendering, not a bug
                   </li>
                 </ul>
               </article>
@@ -636,7 +689,7 @@
         width="1600"
         height="720"
         loading="lazy"
-        alt="Dappled forest at noon"
+        alt="Autumn trees with orange and red leaves above a canyon, with a grassy hill under a blue sky"
       />
       <div class="wrap split">
         <p class="copy">&copy; bambosan 2026</p>
@@ -659,21 +712,6 @@
               >great tool</a
             >
             and to everyone who has helped me.
-          </p>
-          <p>
-            Resource packs used in some screenshots:
-            <a
-              href="https://faithfulpack.net/faithful64x"
-              target="_blank"
-              rel="noopener"
-              >Faithful 64x</a
-            >,
-            <a
-              href="https://www.curseforge.com/minecraft-bedrock/addons/arborea"
-              target="_blank"
-              rel="noopener"
-              >Arborea</a
-            >
           </p>
         </div>
       </div>
