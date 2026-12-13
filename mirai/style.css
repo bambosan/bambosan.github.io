@@ -329,30 +329,93 @@ h4 {
   padding-inline: var(--gutter);
 }
 
+.collage figure {
+  position: relative;
+}
+
 .collage img {
   width: 100%;
+  height: 100%;
   object-fit: cover;
   border-radius: var(--radius);
   background: var(--raised);
 }
 
-.c-a {
-  grid-column: 4 / -1;
-  aspect-ratio: 16 / 9;
-}
-
-.c-b {
+.c-1 {
   grid-column: 1 / 8;
   aspect-ratio: 16 / 9;
-  margin-top: clamp(-6rem, -8vw, -2rem);
-  border: 0.5rem solid var(--bg);
-  border-radius: 0;
 }
 
-.c-c {
+.c-2 {
   grid-column: 8 / -1;
   aspect-ratio: 4 / 3;
   margin-top: clamp(1rem, 3vw, 3rem);
+}
+
+.c-3 {
+  grid-column: 1 / 6;
+  aspect-ratio: 4 / 3;
+}
+
+.c-4 {
+  grid-column: 6 / -1;
+  aspect-ratio: 16 / 9;
+  margin-top: clamp(0.5rem, 2vw, 2rem);
+}
+
+/* Vibrant Legacy Rewrite group: 2x2 with a shared credit line */
+.vvl {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: inherit;
+  margin-top: clamp(0.5rem, 2vw, 1.5rem);
+}
+
+.vvl figure {
+  aspect-ratio: 16 / 9;
+}
+
+.badge {
+  position: absolute;
+  left: 0.6rem;
+  bottom: 0.6rem;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background: rgba(19, 19, 20, 0.72);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  text-decoration: none;
+  backdrop-filter: blur(4px);
+}
+
+.badge:hover {
+  border-color: var(--ink);
+}
+
+.credit {
+  grid-column: 1 / -1;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+.c-9 {
+  grid-column: 1 / 8;
+  aspect-ratio: 16 / 9;
+}
+
+.c-10 {
+  grid-column: 8 / -1;
+  aspect-ratio: 4 / 3;
+  margin-top: clamp(1rem, 3vw, 3rem);
+}
+
+.c-11 {
+  grid-column: 1 / -1;
+  aspect-ratio: 21 / 9;
+  margin-top: clamp(0.5rem, 2vw, 2rem);
 }
 
 /* Features: set large, as a typographic list */
@@ -633,22 +696,16 @@ li + li {
     grid-template-columns: 1fr;
   }
 
-  .c-a,
-  .c-b,
-  .c-c {
+  .collage > figure,
+  .vvl {
     grid-column: 1 / -1;
-  }
-
-  .c-b {
     margin-top: 0;
-    border: 0;
-    border-radius: var(--radius);
     aspect-ratio: 16 / 9;
   }
 
-  .c-c {
-    margin-top: 0;
-    aspect-ratio: 16 / 9;
+  .vvl {
+    grid-template-columns: 1fr;
+    aspect-ratio: auto;
   }
 
   .features > div {
