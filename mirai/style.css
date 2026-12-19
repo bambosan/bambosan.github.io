@@ -38,9 +38,31 @@ body {
   font-size: 1.0625rem;
   line-height: 1.65;
   color: var(--ink);
-  background: var(--bg);
+  background: transparent;
   overflow-x: hidden;
 }
+
+/* Static page background: ss0, fixed to the viewport and blurred */
+.page-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--bg);
+  pointer-events: none;
+}
+
+.page-bg img {
+  position: absolute;
+  inset: -3rem; /* bleed past the edges so the blur doesn't fade out at the borders */
+  width: calc(100% + 6rem);
+  height: calc(100% + 6rem);
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 35%;
+  filter: blur(8px) saturate(1.05);
+}
+
 
 img {
   display: block;
@@ -72,7 +94,7 @@ a:hover {
   padding-inline: var(--gutter);
 }
 
-/* Cover: hero + intro share one full-screen image with a continuous darkening gradient */
+/* Cover: hero + intro, sitting on the fixed page background */
 .cover {
   position: relative;
   isolation: isolate;
@@ -83,16 +105,6 @@ a:hover {
   min-height: 100svh;
 }
 
-.cover-img {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 20%;
-}
-
 .cover::after {
   content: "";
   position: absolute;
@@ -101,10 +113,10 @@ a:hover {
   background: linear-gradient(
     to bottom,
     rgba(19, 19, 20, 0.05) 0%,
-    rgba(19, 19, 20, 0.05) 28%,
-    rgba(19, 19, 20, 0.6) 62%,
-    rgba(19, 19, 20, 0.93) 85%,
-    var(--bg) 100%
+                              rgba(19, 19, 20, 0.05) 28%,
+                              rgba(19, 19, 20, 0.6) 62%,
+                              rgba(19, 19, 20, 0.93) 85%,
+                              var(--bg) 100%
   );
   pointer-events: none;
 }
@@ -132,12 +144,12 @@ h1 {
   letter-spacing: -0.055em;
   margin-left: -0.04em;
   text-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.45),
-    0 6px 32px rgba(0, 0, 0, 0.55);
+  0 2px 6px rgba(0, 0, 0, 0.45),
+  0 6px 32px rgba(0, 0, 0, 0.55);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .cover-img {
+  .page-bg img {
     animation: dawn 1.6s ease-out both;
   }
 
@@ -175,15 +187,15 @@ h1 {
 
 .intro .lead {
   text-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.6),
-    0 2px 18px rgba(0, 0, 0, 0.55);
+  0 1px 3px rgba(0, 0, 0, 0.6),
+  0 2px 18px rgba(0, 0, 0, 0.55);
 }
 
 .intro .meta {
   color: var(--ink-2);
   text-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.6),
-    0 2px 12px rgba(0, 0, 0, 0.5);
+  0 1px 3px rgba(0, 0, 0, 0.6),
+  0 2px 12px rgba(0, 0, 0, 0.5);
 }
 
 .intro .btn:not(.btn-primary) {
@@ -214,8 +226,8 @@ h1 {
   text-decoration: none;
   cursor: pointer;
   transition:
-    border-color 0.15s,
-    background-color 0.15s;
+  border-color 0.15s,
+  background-color 0.15s;
 }
 
 .btn:hover {
@@ -249,6 +261,7 @@ h1 {
 
 /* Sections: title runs vertically in the left rail and stays in view */
 .section {
+  background: var(--bg);
   padding-block: clamp(3rem, 7vw, 6rem);
   border-top: 1px solid var(--line);
 }
@@ -622,23 +635,13 @@ li + li {
   vertical-align: 0.2em;
 }
 
-/* Footer: full-bleed image, mirroring the hero */
+/* Footer */
 .site-footer {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   padding-top: clamp(14rem, 36vw, 28rem);
   padding-bottom: 2.5rem;
-}
-
-.footer-img {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 35%;
 }
 
 .site-footer::after {
@@ -649,9 +652,9 @@ li + li {
   background: linear-gradient(
     to bottom,
     var(--bg) 0%,
-    rgba(19, 19, 20, 0.05) 28%,
-    rgba(19, 19, 20, 0.6) 62%,
-    rgba(19, 19, 20, 0.93) 100%
+                              rgba(19, 19, 20, 0.05) 28%,
+                              rgba(19, 19, 20, 0.6) 62%,
+                              rgba(19, 19, 20, 0.93) 100%
   );
 }
 
