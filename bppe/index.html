@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>BPPE</title>
+<style>
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;font:13px system-ui,sans-serif;background:#141414;color:#d4d4d4;display:flex;height:100vh;height:100dvh}
+#side{width:300px;overflow:auto;background:#1e1e1e;border-right:1px solid #333;flex-shrink:0}
+header{padding:14px 16px;font-weight:600;border-bottom:1px solid #333}
+section{padding:14px 16px;border-bottom:1px solid #333}
+h3{font-size:11px;font-weight:600;letter-spacing:.08em;color:#8a8a8a;margin:0 0 12px}
+.f{margin-top:12px}section>h3+.f{margin-top:0}
+.l{display:flex;justify-content:space-between;margin-bottom:6px;color:#b0b0b0}.l output{color:#777}
+button,select,.file{width:100%;height:32px;background:#292929;color:#d4d4d4;border:1px solid #3c3c3c;font:inherit;padding:0 10px}
+button,.file{cursor:pointer}button:hover,.file:hover,select:hover{background:#323232}
+button:disabled{color:#666;cursor:default;background:#242424}
+button.main{background:#d4d4d4;color:#141414;border-color:#d4d4d4;font-weight:600}button.main:hover{background:#eee}
+button.main:disabled{background:#242424;color:#666;border-color:#3c3c3c}
+.file{display:flex;align-items:center;white-space:nowrap;overflow:hidden}
+.file input{display:none}
+input[type=range]{appearance:none;width:100%;height:16px;margin:0;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:#3c3c3c}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;margin-top:-7px;background:#bdbdbd}
+input[type=range]::-moz-range-track{height:2px;background:#3c3c3c}
+input[type=range]::-moz-range-thumb{width:10px;height:16px;border:0;border-radius:0;background:#bdbdbd}
+.c{display:flex;gap:8px;align-items:center;margin-top:10px;cursor:pointer}
+.c input{appearance:none;width:16px;height:16px;margin:0;border:1px solid #555;background:#292929;display:grid;place-content:center}
+.c input:checked::after{content:"";width:8px;height:8px;background:#d4d4d4}
+.seg{display:flex}.seg button+button{border-left:0}.seg button.on{background:#d4d4d4;color:#141414}
+#th{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;color:#8a8a8a;font-size:11px}
+#th canvas{width:100%;aspect-ratio:1;image-rendering:pixelated;background:#141414;border:1px solid #333;margin-bottom:4px}
+#st{margin:10px 0;font:11px ui-monospace,monospace;color:#8a8a8a}
+#st.bad{color:#d4d4d4}
+.row{display:flex;gap:8px;margin-top:8px}
+#view{flex:1;position:relative;min-width:0}
+#gl{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#bar{position:absolute;top:12px;left:12px;display:flex;gap:8px}#bar button{width:auto}#bar .seg button{min-width:64px}
+#hint{position:absolute;left:12px;bottom:10px;color:#666;font-size:11px;pointer-events:none}
+@media(max-width:700px){body{flex-direction:column;height:auto}#view{order:-1;height:58vh;flex:none}#side{width:auto;border-right:0}}
+#st{white-space:pre-line;line-height:1.5}
+.hint{margin-top:10px;font-size:11px;color:#777;line-height:1.45}
+#doc{position:fixed;inset:0;z-index:10;background:#141414;overflow:auto;display:none}
+#doc.on{display:block}
+#doc .top{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;background:#1e1e1e;border-bottom:1px solid #333;font-weight:600}
+#doc .top button{width:auto;padding:0 16px}
+#doc article{max-width:880px;margin:0 auto;padding:24px 20px 80px;line-height:1.6;font-size:14px;color:#c8c8c8}
+#doc h1{font-size:22px;margin:0 0 6px;color:#eee}
+#doc h2{font-size:17px;margin:36px 0 10px;padding-top:14px;border-top:1px solid #2a2a2a;color:#eee}
+#doc h3{font-size:13px;letter-spacing:0;margin:20px 0 6px;color:#ddd}
+#doc p{margin:8px 0}
+#doc .sub{color:#8a8a8a;margin:0 0 18px}
+#doc .tw{overflow-x:auto;margin:10px 0}
+#doc table{border-collapse:collapse;width:100%;font-size:13px}
+#doc th,#doc td{border:1px solid #333;padding:6px 10px;text-align:left;vertical-align:top}
+#doc th{background:#1e1e1e;color:#b0b0b0;font-weight:600;white-space:nowrap}
+#doc code,#doc pre{font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace}
+#doc code{background:#242424;padding:1px 5px}
+#doc pre{background:#1a1a1a;border:1px solid #333;padding:12px 14px;overflow:auto;color:#cfcfcf;margin:10px 0;user-select:text}
+#doc pre code{background:none;padding:0}
+#doc .note{border-left:3px solid #666;background:#1b1b1b;padding:8px 14px;margin:14px 0;color:#bdbdbd}
+#doc ol,#doc ul{padding-left:22px;margin:8px 0}
+#doc li{margin:3px 0}
+#lib{display:none;width:250px;flex-direction:column;background:#191919;border-right:1px solid #333;flex-shrink:0;min-height:0}
+body.pack #lib{display:flex}
+#pname{display:block;overflow-wrap:anywhere;line-height:1.35}
+.lh{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-bottom:1px solid #333}
+.lh input{height:32px;background:#292929;color:#d4d4d4;border:1px solid #3c3c3c;font:inherit;padding:0 10px;width:100%}
+#list{flex:1;overflow:auto;outline:0}
+.it{display:flex;gap:10px;align-items:center;padding:6px 12px;cursor:pointer;border-bottom:1px solid #242424;content-visibility:auto;contain-intrinsic-size:auto 53px}
+.it:hover{background:#242424}.it.sel{background:#303030;box-shadow:inset 3px 0 #d4d4d4}
+.it canvas{width:40px;height:40px;image-rendering:pixelated;background:#141414;border:1px solid #333;flex-shrink:0}
+.it .nm{min-width:0;flex:1}.it b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it small{color:#777;font-size:11px}
+.bg{display:flex;gap:3px;flex-direction:column;align-items:flex-end}
+.bg i{font-style:normal;font-size:9px;padding:1px 5px;border:1px solid #666;color:#b0b0b0;letter-spacing:.05em;white-space:nowrap}
+.bg i.e{background:#d4d4d4;color:#141414;border-color:#d4d4d4}.bg i.w{color:#777;border-style:dashed}
+.lf{padding:10px 12px;border-top:1px solid #333;display:flex;flex-direction:column;gap:8px}#cnt{font-size:11px;color:#8a8a8a}
+#welcome{position:absolute;inset:0;z-index:5;background:#141414;display:grid;place-items:center;padding:20px}
+#welcome .card{width:min(420px,100%);display:flex;flex-direction:column;gap:10px}
+#welcome h2{margin:0;font-size:20px;color:#eee}#welcome p{margin:0;color:#8a8a8a;line-height:1.5}
+#welcome button{height:40px}
+#anim{position:absolute;left:12px;bottom:32px;display:none;gap:8px;align-items:center;background:#1e1e1e;border:1px solid #333;padding:6px 8px;width:min(440px,calc(100% - 24px))}
+#anim button{width:68px;flex:none}#anim select{width:72px;flex:none}#frl{min-width:44px;text-align:right;color:#8a8a8a;font:11px ui-monospace,monospace}
+#drop{position:fixed;inset:8px;border:2px dashed #888;background:#14141499;z-index:20;display:none;place-items:center;font-size:16px;pointer-events:none}body.drag #drop{display:grid}
+@media(max-width:700px){#lib{width:auto;max-height:45vh;border-right:0}#anim{bottom:34px}}
+body:not(.ready) #side{display:none}
+#applybar{position:sticky;bottom:0;display:none;background:#1e1e1e;border-top:1px solid #333;padding:12px 16px}
+#astat{font-size:11px;color:#8a8a8a;line-height:1.4;margin-bottom:8px}
+</style></head><body>
+<div id="lib">
+<header><span id="pname"></span></header>
+<div class="lh"><input id="q" placeholder="Search textures" autocomplete="off"><select id="flt"><option value="">All textures</option><option value="ed">Edited</option><option value="un">Not edited</option></select></div>
+<div id="list" tabindex="0"></div>
+<div class="lf"><div id="cnt"></div><button class="main" id="xp" disabled title="Writes a copy of the pack with the edited normal maps replaced">Export .mcpack</button><button id="op">Open another pack</button></div>
+</div>
+<div id="side">
+<header>Bedrock PBR POM Embedder</header>
+<section><h3>TEXTURE FILES</h3>
+ <div class="f"><div class="l">Albedo</div><label class="file"><input type="file" id="fa" accept="image/png"><span>Choose PNG</span></label></div>
+ <div class="f"><div class="l">Normal map</div><label class="file"><input type="file" id="fn" accept="image/png"><span>Choose PNG</span></label></div>
+</section>
+<section><h3>HEIGHT</h3>
+ <div class="f"><div class="l">Source</div><select id="src"><option value="nrm">From normal map</option><option value="file">Heightmap file</option><option value="lum">Albedo luminance</option><option value="enc">Already encoded (keep blue)</option></select></div>
+ <div class="f" id="hrow"><div class="l">Heightmap (white = high)</div><label class="file"><input type="file" id="fh" accept="image/png"><span>Choose PNG</span></label></div>
+ <div id="hopts">
+  <div class="f"><div class="l">Contrast<output></output></div><input type="range" id="con" min=".2" max="3" step=".05" value="1"></div>
+  <div class="f"><div class="l">Blur<output></output></div><input type="range" id="blur" min="0" max="8" step="1" value="0"></div>
+  <label class="c"><input type="checkbox" id="auto" checked>Auto levels</label>
+  <label class="c"><input type="checkbox" id="inv">Invert</label>
+ </div>
+ <label class="c"><input type="checkbox" id="fg">Flip normal green</label>
+</section>
+<section><h3>POM SETTINGS</h3>
+ <div class="f"><div class="l">Height sampling</div><div class="seg" id="interp"><button data-i="0">Nearest</button><button data-i="1" class="on">Bilinear</button></div></div>
+ <div class="f"><div class="l">Depth<output></output></div><input type="range" id="dep" min=".05" max=".25" step=".0005" value=".15"></div>
+ <div class="f"><div class="l">AO intensity<output></output></div><input type="range" id="ao" min="0" max="1" step=".002" value=".5"></div>
+</section>
+<section><h3>PREVIEW</h3>
+ <div class="f"><div class="l">Display</div><select id="mode"><option value="0">Shaded</option><option value="1">Albedo</option><option value="2">Height</option><option value="3">Self-shadow</option><option value="5">Ambient occlusion</option><option value="4">Header bits (A red, B green)</option></select></div>
+ <label class="c"><input type="checkbox" id="on" checked>POM</label>
+ <label class="c"><input type="checkbox" id="sh" checked>Self-shadow</label>
+ <label class="c"><input type="checkbox" id="df" checked>Diffuse</label>
+ <div class="f" style="margin-top:14px"><div class="l">Light rotation<output></output></div><input type="range" id="laz" min="0" max="360" step="1" value="305"></div>
+ <div class="f"><div class="l">Light height<output></output></div><input type="range" id="lel" min="5" max="90" step="1" value="35"></div>
+</section>
+<section><h3>OUTPUT</h3>
+ <div id="th"><div><canvas id="ca"></canvas>Normal</div><div><canvas id="ch"></canvas>Height (B)</div><div><canvas id="ce"></canvas>Header (A)</div></div>
+ <div id="st"></div>
+ <button id="save">Download normal map</button>
+ <div class="row"><button id="docbtn">Format documentation</button></div>
+</section>
+<div id="applybar"><div id="astat"></div><button class="main" id="apply">Apply</button></div>
+</div>
+<div id="view"><canvas id="gl"></canvas>
+ <div id="bar"><div class="seg"><button data-s="0" class="on">Plane</button><button data-s="1">Cube</button></div><button id="reset">Reset view</button></div>
+ <div id="hint">Drag: orbit · Right-drag or two fingers: pan · Scroll or pinch: zoom</div>
+ <div id="anim"><button id="play">Play</button><input type="range" id="fr" min="0" max="0" value="0"><span id="frl"></span><select id="fps" title="Frames per second"><option value="2">2 fps</option><option value="5">5 fps</option><option value="10" selected>10 fps</option><option value="20">20 fps</option></select></div>
+ <div id="welcome"><div class="card"><h2>Bedrock PBR POM Embedder</h2>
+  <p>Embed parallax-occlusion height and settings into Bedrock normal maps.</p>
+  <button class="main" id="wpack">Open resource pack (.mcpack)</button>
+  <button id="wpng">Load PNG textures</button>
+  <p style="font-size:11px">Or drop a .mcpack or PNG files anywhere. A pack is read from <code>textures/blocks</code> using its <code>.texture_set.json</code> files (or <code>_normal</code> naming). Everything stays in your browser.</p></div></div>
+ <input type="file" id="fpack" accept=".mcpack,.zip,.mcaddon" hidden><input type="file" id="fm" accept="image/png" multiple hidden>
+</div>
+<div id="drop">Drop a .mcpack or PNG textures</div>
+<div id="doc">
+<div class="top"><span>Shader developer reference</span><button id="docx">Close</button></div>
+<article>
+<h1>POM normal-map format</h1>
+
+<h2>1. Overview</h2>
+<p>A POM texture is an ordinary 8-bit RGBA normal map. Blue carries a height map and alpha carries a small self-describing header. The shader needs no extra uniforms, material flags or side files: it reads the header of the block under the current texel and learns (a) whether the texture is a POM tile at all, (b) the tile size and where the tile starts, and (c) the POM settings for that tile.</p>
+<p>Textures without a valid header are ignored, so POM and non-POM normal maps can share an atlas.</p>
+
+<h2>2. Channel layout</h2>
+<div class="tw"><table>
+<tr><th>Channel</th><th>Content</th></tr>
+<tr><td>R, G</td><td>Tangent-space normal X and Y. Not used or modified by POM.</td></tr>
+<tr><td>B</td><td>Height, 8 bit. <code>255</code> = top of the surface (1.0), <code>0</code> = deepest point (0.0). The full range is used.</td></tr>
+<tr><td>A</td><td>Header and settings. Only the two lowest bits carry data: <code>alpha = 252 | (bitB &lt;&lt; 1) | bitA</code>, so alpha is always 252 to 255 (about 99 % to 100 % opaque).</td></tr>
+</table></div>
+<p>Depth is a fraction of the tile width: a point at height 0 lies <code>depth</code> tile widths below the surface. The ray marches in tile texels, so the effect is the same for every tile resolution.</p>
+
+<h2>3. Tiles and blocks</h2>
+<ul>
+<li>A <b>tile</b> is a square, power-of-two region of the normal texture: 16, 32, 64, 128, 256 or 512 texels. Heights wrap inside the tile (<code>p &amp; (res - 1)</code>).</li>
+<li>The header is stored in <b>blocks</b>: aligned 8 × 4 texel rectangles on the absolute texture grid. A tile therefore has to start at a texel whose x is a multiple of 8 and whose y is a multiple of 4.</li>
+<li>Every block holds a complete copy of the header, including its own position inside the tile, so a fragment reads only the block under it (32 <code>texelFetch</code> calls) and can recover the tile origin from there.</li>
+<li>Texel <code>i</code> of a block (0 to 31) sits at <code>(i &amp; 7, i &gt;&gt; 3)</code> inside the block. Bit <code>i</code> of each header word is taken from that texel.</li>
+</ul>
+<p>Two 32-bit words are stored per block: <b>word A</b> in alpha bit 0 and <b>word B</b> in alpha bit 1.</p>
+
+<h2>4. Word A: tile identity (alpha bit 0)</h2>
+<div class="tw"><table>
+<tr><th>Bits</th><th>Field</th><th>Meaning</th></tr>
+<tr><td>0 – 2</td><td>code</td><td>Tile size <code>16 &lt;&lt; code</code>. Valid codes are 0 to 5. 6 and 7 are invalid.</td></tr>
+<tr><td>3 – 8</td><td>block x</td><td>Block column inside the tile: <code>(x &gt;&gt; 3)</code> with <code>x</code> tile-local. Must be below <code>res / 8</code>.</td></tr>
+<tr><td>9 – 15</td><td>block y</td><td>Block row inside the tile: <code>(y &gt;&gt; 2)</code>. Must be below <code>res / 4</code>.</td></tr>
+<tr><td>16 – 31</td><td>check</td><td><code>(0xB6B5 ^ (payload * 0x9E37)) &amp; 0xFFFF</code>, where <code>payload</code> is bits 0 to 15.</td></tr>
+</table></div>
+<p>Tile origin = block base − <code>(blockX * 8, blockY * 4)</code>. This word is unchanged from revision 1, only its storage moved from the blue LSB to the alpha LSB.</p>
+
+<h2>5. Word B: POM settings (alpha bit 1)</h2>
+<div class="tw"><table>
+<tr><th>Bits</th><th>Field</th><th>Meaning</th></tr>
+<tr><td>0</td><td>interpolation</td><td>0 = nearest height sampling, 1 = bilinear.</td></tr>
+<tr><td>1 – 8</td><td>depth</td><td><code>depth = 0.05 + 0.20 * byte / 255</code>. Range 0.05 to 0.25. Default 0.15 is stored as 128 (decodes to 0.1502).</td></tr>
+<tr><td>9 – 16</td><td>AO intensity</td><td><code>ao = byte / 255</code>. Range 0 to 1. Default 0.5 is stored as 128 (decodes to 0.502).</td></tr>
+<tr><td>17 – 23</td><td>reserved</td><td>Write 0, readers ignore. Not covered by the check, so later revisions can use them.</td></tr>
+<tr><td>24 – 31</td><td>check</td><td><code>h = (bits 0..16) * 0x9E37</code> (32-bit wrap), <code>check = ((h &gt;&gt; 8) ^ (h &gt;&gt; 16) ^ 0xA5) &amp; 0xFF</code>.</td></tr>
+</table></div>
+<p>Word B is identical in every block of a tile.</p>
+
+<h2>6. What the settings change</h2>
+<ul>
+<li><b>Interpolation = bilinear.</b> Heights are sampled with a 2 × 2 bilinear filter, the hit is refined with one secant step (the <code>POM_INTERPOLATE</code> behaviour, enabled automatically) and the surface normal comes from the height gradient.</li>
+<li><b>Interpolation = nearest.</b> Heights are read per texel, the hit is refined with <code>POM_REFINE_STEPS</code> bisection steps and side faces of height steps are lit through a face normal.</li>
+<li><b>Depth</b> scales how far the ray travels: <code>dir = v.xy / -v.z * depth * fade * res</code>.</li>
+<li><b>AO intensity</b> replaces the old constant: <code>ao = 1.0 - lo * intensity</code>, where <code>lo</code> is the last ray position (0 to 1) that was still above the surface.</li>
+</ul>
+
+<h2>7. Reading a header (decode order)</h2>
+<ol>
+<li>Take the texel under the fragment and round down to its block: <code>base = texel &amp; ivec2(~7, ~3)</code>.</li>
+<li>Fetch the 32 texels of the block with <code>texelFetch(..., 0)</code>, convert alpha to a byte and collect bit 0 into word A and bit 1 into word B.</li>
+<li>Verify word A: check field, code ≤ 5, block position inside the tile. Reject on failure.</li>
+<li>Verify word B: check field. Reject on failure.</li>
+<li>Derive the tile origin and the settings. Use <code>texelFetch(...).b</code> as the height inside the tile.</li>
+</ol>
+<div class="note">The texture must be sampled with <code>texelFetch</code> at level 0 and must never be filtered, mipmapped, resized, recompressed (no lossy formats) or alpha-premultiplied. If an engine premultiplies alpha on load, red, green and blue are scaled by up to 1.2 % (252/255), which slightly alters heights and normals but does not affect the header.</div>
+
+<h2>8. Worked example</h2>
+<p>16 × 16 tile, block x = 1, y = 2 (tile texels x 8–15, y 8–11), bilinear, depth 0.15, AO 0.5. Generated live from the encoder code.</p>
+<div id="docex"></div>
+
+<h2>9. Reference encoder (JavaScript)</h2>
+<pre><code>const MAGIC = 0xB6B5;
+
+// Word A: tile size and the position of this 8x4 block inside its tile
+// res 16..512, bx = x >> 3, by = y >> 2 (tile-local)
+function wordA(res, bx, by) {
+  const p = (Math.log2(res) - 4) | (bx &lt;&lt; 3) | (by &lt;&lt; 9);
+  return (p | (((MAGIC ^ Math.imul(p, 0x9E37)) &amp; 0xFFFF) &lt;&lt; 16)) >>> 0;
+}
+
+// Word B: POM settings, the same for every block of the tile
+// depth 0.05..0.25, ao 0..1
+function wordB(bilinear, depth, ao) {
+  const q = v => Math.round(Math.min(1, Math.max(0, v)) * 255);
+  const cfg = (bilinear ? 1 : 0) | (q((depth - 0.05) / 0.20) &lt;&lt; 1) | (q(ao) &lt;&lt; 9);
+  const h = Math.imul(cfg, 0x9E37) >>> 0;
+  const check = ((h >>> 8) ^ (h >>> 16) ^ 0xA5) &amp; 0xFF;
+  return (cfg | (check &lt;&lt; 24)) >>> 0;
+}
+
+// Alpha of the texel (x, y), tile-local. A = wordA(res, x >> 3, y >> 2), B = wordB(...).
+function alphaAt(x, y, A, B) {
+  const i = (y &amp; 3) * 8 + (x &amp; 7);
+  return 252 | (((B >>> i) &amp; 1) &lt;&lt; 1) | ((A >>> i) &amp; 1);
+}
+// Blue = Math.round(height01 * 255). Red and green are the normal.</code></pre>
+
+<h2>10. Reference GLSL</h2>
+<pre><code id="docglsl"></code></pre>
+</article>
+</div>
+<script id="pom" type="x-glsl">#define POM_STEPS 24
+#define POM_REFINE_STEPS 5
+#define POM_FADE_START 12.0
+#define POM_FADE_END 24.0
+
+#define POM_DIFFUSE
+#define POM_DIFFUSE_STRENGTH 1.0
+
+#define POM_SHADOW
+#define POM_SHADOW_STEPS 16
+#define POM_SHADOW_STRENGTH 0.9
+#define POM_SHADOW_SOFTNESS 8.0
+
+#define POM_MAGIC 0xB6B5u
+
+// Header depth byte 0..255 maps to this range.
+#define POM_DEPTH_MIN 0.05
+#define POM_DEPTH_MAX 0.25
+
+struct PomTile {
+    ivec2 origin;   // top-left texel of the tile in the normal texture
+    int   res;      // tile size in texels (16..512, power of two)
+    bool  bilinear; // height sampling: false = nearest, true = bilinear
+    float depth;    // POM depth, POM_DEPTH_MIN..POM_DEPTH_MAX
+    float ao;       // AO intensity, 0..1
+};
+
+uint pomByte(float v) { return uint(v * 255.0 + 0.5); }
+
+// 8-bit check over the 17 used bits of header word B.
+uint pomConfigCheck(uint cfg) {
+    uint h = cfg * 0x9E37u;
+    return ((h >> 8u) ^ (h >> 16u) ^ 0xA5u) & 0xFFu;
+}
+
+// Reads the header of the aligned 8x4 block that contains `texel`.
+// Returns false when the texel does not belong to a POM tile.
+bool pomHeader(sampler2D s, ivec2 texel, out PomTile tile) {
+    tile.origin = ivec2(0);
+    tile.res = 0;
+    tile.bilinear = false;
+    tile.depth = 0.0;
+    tile.ao = 0.0;
+
+    ivec2 base = texel & ivec2(~7, ~3);
+    uint wordA = 0u;
+    uint wordB = 0u;
+    for (int i = 0; i < 32; i++) {
+        uint a = pomByte(texelFetch(s, base + ivec2(i & 7, i >> 3), 0).a);
+        wordA |= (a & 1u) << uint(i);
+        wordB |= ((a >> 1u) & 1u) << uint(i);
+    }
+
+    // word A: 0-2 resolution code, 3-8 block x, 9-15 block y, 16-31 check
+    uint payload = wordA & 0xFFFFu;
+    if ((wordA >> 16u) != ((POM_MAGIC ^ (payload * 0x9E37u)) & 0xFFFFu)) return false;
+
+    uint code = payload & 7u;
+    if (code > 5u) return false;
+    int res = 16 << int(code);
+
+    ivec2 block = ivec2(int((payload >> 3u) & 63u), int(payload >> 9u));
+    if (any(greaterThanEqual(block, ivec2(res / 8, res / 4)))) return false;
+
+    // word B: 0 bilinear, 1-8 depth, 9-16 AO, 17-23 reserved, 24-31 check
+    uint cfg = wordB & 0x1FFFFu;
+    if ((wordB >> 24u) != pomConfigCheck(cfg)) return false;
+
+    tile.res = res;
+    tile.origin = base - block * ivec2(8, 4);
+    tile.bilinear = (cfg & 1u) != 0u;
+    tile.depth = mix(POM_DEPTH_MIN, POM_DEPTH_MAX, float((cfg >> 1u) & 0xFFu) / 255.0);
+    tile.ao = float((cfg >> 9u) & 0xFFu) / 255.0;
+
+    return true;
+}
+
+float pomTexel(sampler2D s, PomTile tile, ivec2 p) {
+    return texelFetch(s, tile.origin + (p & (tile.res - 1)), 0).b;
+}
+
+float pomHeight(sampler2D s, PomTile tile, vec2 local) {
+    if (!tile.bilinear) return pomTexel(s, tile, ivec2(floor(local)));
+
+    vec2 q = local - 0.5;
+    ivec2 p = ivec2(floor(q));
+    vec2 f = fract(q);
+
+    return mix(
+        mix(pomTexel(s, tile, p),
+            pomTexel(s, tile, p + ivec2(1, 0)), f.x),
+        mix(pomTexel(s, tile, p + ivec2(0, 1)),
+            pomTexel(s, tile, p + ivec2(1, 1)), f.x), f.y);
+}
+
+#ifdef POM_SHADOW
+float pomSelfShadow(sampler2D s, PomTile tile, vec2 hit, vec3 l, float depth) {
+    if (l.z <= 0.0 || depth <= 0.0) return 1.0;
+    float d0 = 1.0 - pomHeight(s, tile, hit);
+    if (d0 <= 0.01) return 1.0;
+
+    vec2 dir = l.xy / max(l.z, 0.05) * (depth * float(tile.res) * d0);
+    float occ = 0.0;
+
+    for (int i = 1; i <= POM_SHADOW_STEPS; i++) {
+        float t = float(i) / float(POM_SHADOW_STEPS);
+        float above = d0 * (1.0 - t) - (1.0 - pomHeight(s, tile, hit + dir * t)) - 0.01;
+        occ = max(occ, above * (1.0 - t) * POM_SHADOW_SOFTNESS);
+    }
+
+    return 1.0 - clamp(occ, 0.0, 1.0) * POM_SHADOW_STRENGTH * smoothstep(0.0, 0.1, l.z);
+}
+#endif
+
+// Tangent-space normal of the displaced surface at the hit (xyz) and its weight (w).
+vec4 pomNormal(sampler2D s, PomTile tile, vec2 start, vec2 dir, float t, float depth) {
+    vec2 p = start + dir * t;
+
+    if (tile.bilinear) {
+        vec2 g = vec2(
+            pomHeight(s, tile, p + vec2(0.5, 0.0)) - pomHeight(s, tile, p - vec2(0.5, 0.0)),
+            pomHeight(s, tile, p + vec2(0.0, 0.5)) - pomHeight(s, tile, p - vec2(0.0, 0.5))
+        ) * depth * float(tile.res);
+        float steep = dot(g, g);
+        return vec4(normalize(vec3(-g, 1.0)), smoothstep(0.05, 1.0, steep));
+    }
+
+    float top = 1.0 - pomHeight(s, tile, p);
+    if (t - top < 0.01) return vec4(0.0, 0.0, 1.0, 0.0);
+    vec2 f = fract(p);
+    vec2 back = mix(1.0 - f, f, step(0.0, dir)) / max(abs(dir), vec2(1e-6));
+    vec2 side = -sign(dir);
+    return back.x < back.y ? vec4(side.x, 0.0, 0.0, 1.0) : vec4(0.0, side.y, 0.0, 1.0);
+}
+
+// Engine independent core. Everything is in tangent space (z = outward).
+//   p        position in the normal texture, in texels
+//   v        camera -> surface direction, v.z < 0
+//   l        surface -> light direction (only used when hasLight)
+//   fade     distance fade, 0..1
+// Writes shadow, ao and pn (tangent-space surface normal + weight).
+// Returns the displacement to add to `p`, in texels.
+vec2 pomTrace(
+    sampler2D s,
+    PomTile tile,
+    vec2 p,
+    vec3 v,
+    vec3 l,
+    bool hasLight,
+    float fade,
+    inout float shadow,
+    inout float ao,
+    inout vec4 pn
+) {
+    float r = float(tile.res);
+    float depth = tile.depth * fade;
+    vec2 start = p - vec2(tile.origin);
+    vec2 dir = v.xy / max(-v.z, 0.1) * (depth * r);
+
+    float lo = 0.0, hi = 1.0;
+    for (int i = 0; i <= POM_STEPS; i++) {
+        float t = float(i) / float(POM_STEPS);
+        if (1.0 - pomHeight(s, tile, start + dir * t) <= t) { hi = t; break; }
+        lo = t;
+    }
+
+    if (tile.bilinear) {
+        // POM_INTERPOLATE: bilinear heights are continuous, so a secant step is accurate.
+        if (hi > lo) {
+            float a = 1.0 - pomHeight(s, tile, start + dir * lo) - lo;
+            float b = 1.0 - pomHeight(s, tile, start + dir * hi) - hi;
+            hi = mix(lo, hi, a / max(a - b, 1e-6));
+        }
+    } else {
+        // Nearest heights are stepped, so bisect instead.
+        for (int i = 0; i < POM_REFINE_STEPS; i++) {
+            float t = 0.5 * (lo + hi);
+            if (1.0 - pomHeight(s, tile, start + dir * t) <= t)
+                hi = t;
+            else
+                lo = t;
+        }
+    }
+
+    ao = 1.0 - max(lo * tile.ao, 0.0);
+
+#ifdef POM_SHADOW
+    if (hasLight) shadow = pomSelfShadow(s, tile, start + dir * hi, l, depth);
+#endif
+
+    vec4 n = pomNormal(s, tile, start, dir, hi, depth);
+    pn = vec4(n.xyz, n.w * fade);
+
+    vec2 hit = clamp(mod(start + dir * hi, r), vec2(0.001), vec2(r - 0.001));
+    return hit - start;
+}
+</script>
+<script>
+const $=id=>document.getElementById(id),MAGIC=0xB6B5;
+const POM=$('pom').textContent;
+const cv=$('gl'),gl=cv.getContext('webgl2',{preserveDrawingBuffer:true});
+let A=null,N=null,H=null,E=null,HB=null,err='',shape=0;
+async function readFile(f){
+ const b=await createImageBitmap(f,{premultiplyAlpha:'none',colorSpaceConversion:'none'});
+ const t=gl.createTexture(),fb=gl.createFramebuffer();
+ gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,b);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+ const d=new Uint8Array(b.width*b.height*4);gl.readPixels(0,0,b.width,b.height,gl.RGBA,gl.UNSIGNED_BYTE,d);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(fb);gl.deleteTexture(t);
+ return{w:b.width,h:b.height,d}}
+function resample(im,n){const d=new Uint8Array(n*n*4);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const s=((y*im.h/n|0)*im.w+(x*im.w/n|0))*4;d.set(im.d.subarray(s,s+4),(y*n+x)*4)}return{w:n,h:n,d}}
+function fft(re,im,inv){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+ for(let l=2;l<=n;l<<=1){const a=(inv?2:-2)*Math.PI/l;for(let k=0;k<l/2;k++){const c=Math.cos(a*k),s=Math.sin(a*k);for(let i=k;i<n;i+=l){const j=i+l/2,x=re[j]*c-im[j]*s,y=re[j]*s+im[j]*c;re[j]=re[i]-x;im[j]=im[i]-y;re[i]+=x;im[i]+=y}}}}
+function fft2(re,im,n,inv){const a=new Float64Array(n),b=new Float64Array(n);
+ for(let y=0;y<n;y++)fft(re.subarray(y*n,y*n+n),im.subarray(y*n,y*n+n),inv);
+ for(let x=0;x<n;x++){for(let y=0;y<n;y++){a[y]=re[y*n+x];b[y]=im[y*n+x]}fft(a,b,inv);for(let y=0;y<n;y++){re[y*n+x]=a[y];im[y*n+x]=b[y]}}}
+function integrate(im,flip){const n=im.w,M=n*n,pr=new Float64Array(M),pi=new Float64Array(M),qr=new Float64Array(M),qi=new Float64Array(M);
+ for(let i=0;i<M;i++){const x=im.d[i*4]/127.5-1,y=(im.d[i*4+1]/127.5-1)*(flip?-1:1),z=Math.max(.1,Math.sqrt(Math.max(0,1-x*x-y*y)));pr[i]=-x/z;qr[i]=-y/z}
+ fft2(pr,pi,n,0);fft2(qr,qi,n,0);const zr=new Float64Array(M),zi=new Float64Array(M);
+ for(let v=0;v<n;v++)for(let u=0;u<n;u++){const i=v*n+u,a=2*Math.PI*(u<n/2?u:u-n)/n,b=2*Math.PI*(v<n/2?v:v-n)/n,k=a*a+b*b;if(!k||u==n/2||v==n/2)continue;
+  zr[i]=(a*pi[i]+b*qi[i])/k;zi[i]=-(a*pr[i]+b*qr[i])/k}
+ fft2(zr,zi,n,1);return Float32Array.from(zr,x=>x/M)}
+const DMIN=.05,DMAX=.25,q8=x=>Math.max(0,Math.min(255,Math.round(x*255)));
+const depthByte=d=>q8((d-DMIN)/(DMAX-DMIN)),depthOf=b=>DMIN+b/255*(DMAX-DMIN);
+const getCfg=()=>({bi:+document.querySelector('#interp .on').dataset.i,dep:+$('dep').value,ao:+$('ao').value});
+function setInterp(v){document.querySelectorAll('#interp button').forEach(b=>b.classList.toggle('on',+b.dataset.i==v))}
+function headerWord(code,bx,by){const p=code|bx<<3|by<<9;return(p|((MAGIC^Math.imul(p,0x9E37))&0xFFFF)<<16)>>>0}
+function cfgCheck(c){const h=Math.imul(c,0x9E37)>>>0;return((h>>>8)^(h>>>16)^0xA5)&0xFF}
+function configWord(c){const v=c.bi|depthByte(c.dep)<<1|q8(c.ao)<<9;return(v|cfgCheck(v)<<24)>>>0}
+function words(im,x,y){let a=0,b=0;for(let i=0;i<32;i++){const v=im.d[((y+(i>>3))*im.w+x+(i&7))*4+3];a|=(v&1)<<i;b|=(v>>1&1)<<i}return[a>>>0,b>>>0]}
+function header(im){const code=Math.log2(im.w)-4,f=words(im,0,0)[1],cfgOk=f>>>24==cfgCheck(f&0x1FFFF);let ok=0,t=0;
+ for(let y=0;y<im.h;y+=4)for(let x=0;x<im.w;x+=8){const[a,b]=words(im,x,y);t++;if(cfgOk&&a==headerWord(code,x>>3,y>>2)&&b==f)ok++}
+ return{ok,t,res:im.w,cfg:f}}
+async function png(im){const{w,h,d}=im,raw=new Uint8Array(h*(w*4+1));for(let y=0;y<h;y++)raw.set(d.subarray(y*w*4,(y+1)*w*4),y*(w*4+1)+1);
+ const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+ const crc=b=>{let c=~0;for(const x of b){c^=x;for(let k=8;k--;)c=c>>>1^(0xEDB88320&-(c&1))}return~c>>>0};
+ const ch=(t,x)=>{const o=new Uint8Array(x.length+12),v=new DataView(o.buffer);v.setUint32(0,x.length);o.set([...t].map(c=>c.charCodeAt()),4);o.set(x,8);v.setUint32(x.length+8,crc(o.subarray(4,x.length+8)));return o};
+ const ih=new Uint8Array(13),v=new DataView(ih.buffer);v.setUint32(0,w);v.setUint32(4,h);ih.set([8,6,0,0,0],8);
+ return new Blob([new Uint8Array([137,80,78,71,13,10,26,10]),ch('IHDR',ih),ch('IDAT',z),ch('IEND',new Uint8Array())],{type:'image/png'})}
+function encode(){
+ E=null;
+ if(!N||!HB)return show();
+ const n=N.w,code=Math.log2(n)-4,B=configWord(getCfg()),bw=n>>3,A4=new Uint32Array(bw*(n>>2));
+ for(let by=0;by<n>>2;by++)for(let bx=0;bx<bw;bx++)A4[by*bw+bx]=headerWord(code,bx,by);
+ E={w:n,h:n,d:N.d.slice()};
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,bit=(y&3)*8+(x&7);
+  E.d[i*4+2]=HB[i];
+  E.d[i*4+3]=252|(((B>>>bit)&1)<<1)|((A4[(y>>2)*bw+(x>>3)]>>>bit)&1)}
+ show()}
+function syncFromHeader(){
+ if(!N||N.w!=N.h||N.w<16||N.w>512||N.w&(N.w-1))return;
+ const[a,b]=words(N,0,0);
+ if(a!=headerWord(Math.log2(N.w)-4,0,0)||b>>>24!=cfgCheck(b&0x1FFFF))return;
+ $('src').value='enc';$('dep').value=depthOf(b>>>1&255);$('ao').value=(b>>>9&255)/255;setInterp(b&1);labels()}
+function build(){
+ err='';E=null;HB=null;
+ const s=$('src').value;
+ $('hrow').style.display=s=='file'?'':'none';$('hopts').style.display=s=='enc'?'none':'';
+ if(!N)return show();
+ const n=N.w;
+ if(N.w!=N.h||n<16||n>512||n&(n-1)){err='Normal map must be square, power of two, 16 to 512. Got '+N.w+'x'+N.h;return show()}
+ const M=n*n;let h=new Float32Array(M);
+ HB=new Uint8Array(M);
+ if(s=='enc'){for(let i=0;i<M;i++)HB[i]=N.d[i*4+2]}
+ else{
+  if(s=='nrm')h=integrate(N,$('fg').checked);
+  else{let im=s=='lum'?A:H;if(!im){err=s=='lum'?'Choose an albedo first.':'Choose a heightmap first.';HB=null;return show()}
+   im=resample(im,n);for(let i=0;i<M;i++)h[i]=(.2126*im.d[i*4]+.7152*im.d[i*4+1]+.0722*im.d[i*4+2])/255}
+  for(let p=+$('blur').value;p--;){const o=h.slice();for(let y=0;y<n;y++)for(let x=0;x<n;x++){let t=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)t+=o[((y+j+n)%n)*n+(x+i+n)%n]*(2-i*i)*(2-j*j);h[y*n+x]=t/16}}
+  if($('auto').checked){let a=1e9,b=-1e9;for(const v of h){a=Math.min(a,v);b=Math.max(b,v)}h=h.map(v=>b-a>1e-6?(v-a)/(b-a):1)}
+  const c=+$('con').value;
+  for(let i=0;i<M;i++){let v=Math.min(1,Math.max(0,(h[i]-.5)*c+.5));if($('inv').checked)v=1-v;HB[i]=Math.round(v*255)}
+ }
+ encode()}
+function thumb(id,im,f){const c=$(id);if(!im){c.width=c.height=1;return}c.width=im.w;c.height=im.h;const o=new ImageData(im.w,im.h);for(let i=0;i<im.d.length;i+=4){const p=f(im.d,i);o.data.set([p[0],p[1],p[2],255],i)}c.getContext('2d').putImageData(o,0,0)}
+let tA,tN;
+function tex(t,im){t=t||gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,im.w,im.h,0,gl.RGBA,gl.UNSIGNED_BYTE,im.d);
+ for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST);return t}
+function show(){
+ thumb('ca',N,(d,i)=>{const x=d[i]/127.5-1,y=d[i+1]/127.5-1;return[d[i],d[i+1],(Math.sqrt(Math.max(0,1-x*x-y*y))*.5+.5)*255]});
+ thumb('ch',E,(d,i)=>[d[i+2],d[i+2],d[i+2]]);
+ thumb('ce',E,(d,i)=>{const v=(d[i+3]&3)*85;return[v,v,v]});
+ let m=err||'Choose a normal map.',bad=true;
+ if(E){const r=header(E);bad=r.ok!=r.t;
+  m=bad?`Header invalid: ${r.ok}/${r.t} blocks match`:`Header OK · ${r.res}x${r.res}\n${r.cfg&1?'bilinear':'nearest'} · depth ${depthOf(r.cfg>>>1&255).toFixed(3)} · AO ${((r.cfg>>>9&255)/255).toFixed(2)}`}
+ $('st').textContent=m;$('st').className=bad?'bad':'';$('save').disabled=!E||bad;updApply();
+ if(E){tN=tex(tN,E);tA=tex(tA,A||{w:1,h:1,d:new Uint8Array([160,160,160,255])})}
+ draw()}
+const VS=`#version 300 es
+void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
+const FS=`#version 300 es
+precision highp float;precision highp int;precision highp sampler2D;
+#define EPS_6 1e-6
+${POM}
+uniform sampler2D uA,uN;uniform vec2 R;uniform vec3 eye,F,RI,UP,L;uniform int mode,shape;uniform bool on,shd,fg,dfu;
+out vec4 C;
+void main(){
+ vec2 q=(gl_FragCoord.xy*2.-R)/min(R.x,R.y);
+ vec3 d=normalize(F*2.2+RI*q.x+UP*q.y);
+ C=vec4(vec3(.078),1);
+ vec3 T,B,Nn;vec2 st;float dist;
+ if(shape==0){
+  if(d.z>=0.||eye.z<=0.)return;
+  vec3 w=eye-d*(eye.z/d.z);
+  if(max(abs(w.x),abs(w.y))>1.5)return;
+  T=vec3(1,0,0);B=vec3(0,-1,0);Nn=vec3(0,0,1);st=fract(vec2(w.x,-w.y)+.5);
+  dist=length(w-eye);
+ }else{
+  vec3 a=(-.75-eye)/d,b=(.75-eye)/d,mn=min(a,b),mx=max(a,b);
+  float t0=max(max(mn.x,mn.y),mn.z),t1=min(min(mx.x,mx.y),mx.z);
+  if(t0>t1||t0<0.)return;
+  vec3 w=eye+d*t0,k=abs(w);
+  if(k.z>=k.x&&k.z>=k.y){float s=sign(w.z);Nn=vec3(0,0,s);T=vec3(1,0,0);B=vec3(0,-s,0);}
+  else if(k.x>=k.y){float s=sign(w.x);Nn=vec3(s,0,0);T=vec3(0,s,0);B=vec3(0,0,-1);}
+  else{float s=sign(w.y);Nn=vec3(0,s,0);T=vec3(-s,0,0);B=vec3(0,0,-1);}
+  st=clamp(vec2(dot(w,T),dot(w,B))/1.5+.5,0.,.99999);
+  dist=t0;
+ }
+ vec3 l=vec3(dot(L,T),dot(L,B),dot(L,Nn));
+ float s=1.,ao=1.;vec4 sn=vec4(0,0,1,0);vec2 uv=st;
+ if(on){
+  vec2 size=vec2(textureSize(uN,0));
+  float fade=1.-smoothstep(POM_FADE_START,POM_FADE_END,dist);
+  PomTile tile;
+  if(fade>0.&&pomHeader(uN,ivec2(st*size),tile)){
+   vec3 v=vec3(dot(d,T),dot(d,B),-abs(dot(d,Nn)));
+   uv=st+pomTrace(uN,tile,st*size,v,l,true,fade,s,ao,sn)/size;
+  }
+ }
+ if(!dfu)sn.w=0.;
+ if(!shd)s=1.;
+ ivec2 sz=textureSize(uN,0);
+ vec4 n=texelFetch(uN,ivec2(uv*vec2(sz)),0);
+ vec3 al=texelFetch(uA,ivec2(uv*vec2(textureSize(uA,0))),0).rgb;
+ uint hb=pomByte(n.a);
+ if(mode==1)C=vec4(al,1);
+ else if(mode==2)C=vec4(vec3(n.b),1);
+ else if(mode==3)C=vec4(vec3(s),1);
+ else if(mode==4)C=vec4(float(hb&1u),float((hb>>1u)&1u),0.,1);
+ else if(mode==5)C=vec4(vec3(ao),1);
+ else{vec2 xy=n.rg*2.-1.;if(fg)xy.y=-xy.y;
+  vec3 wn=normalize(T*xy.x+B*xy.y+Nn*sqrt(max(0.,1.-dot(xy,xy))));
+  wn=normalize(mix(wn,T*sn.x+B*sn.y+Nn*sn.z,sn.w));
+  float dif=max(dot(wn,L),0.)*smoothstep(0.,.1,l.z);
+  C=vec4(al*s*(.35*ao+.8*dif),1);}
+}`;
+function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x}
+const prog=(()=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p})();
+let cam,pend=false;
+const home=()=>({yaw:.6,pit:shape?.5:.85,dist:shape?4.2:4.6,t:[0,0,0]});
+cam=home();
+function basis(){const{yaw:y,pit:p}=cam,o=[Math.sin(y)*Math.cos(p),-Math.cos(y)*Math.cos(p),Math.sin(p)];
+ return{F:o.map(x=>-x),RI:[Math.cos(y),Math.sin(y),0],UP:[-Math.sin(y)*Math.sin(p),Math.cos(y)*Math.sin(p),Math.cos(p)],eye:o.map((x,i)=>cam.t[i]+x*cam.dist)}}
+function draw(){if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;
+ const k=Math.min(devicePixelRatio,1.5);cv.width=cv.clientWidth*k;cv.height=cv.clientHeight*k;gl.viewport(0,0,cv.width,cv.height);
+ if(!E){gl.clearColor(.078,.078,.078,1);gl.clear(gl.COLOR_BUFFER_BIT);return}
+ const U=n=>gl.getUniformLocation(prog,n),b=basis();
+ gl.useProgram(prog);
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tN);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tA);
+ gl.uniform1i(U('uA'),0);gl.uniform1i(U('uN'),1);gl.uniform2f(U('R'),cv.width,cv.height);
+ for(const x of['eye','F','RI','UP'])gl.uniform3fv(U(x),b[x]);
+ const a=$('laz').value*Math.PI/180,e=$('lel').value*Math.PI/180;
+ gl.uniform3f(U('L'),Math.cos(a)*Math.cos(e),Math.sin(a)*Math.cos(e),Math.sin(e));
+ gl.uniform1i(U('mode'),+$('mode').value);gl.uniform1i(U('shape'),shape);
+ gl.uniform1i(U('on'),$('on').checked);gl.uniform1i(U('shd'),$('sh').checked);gl.uniform1i(U('fg'),$('fg').checked);gl.uniform1i(U('dfu'),$('df').checked);
+ gl.drawArrays(gl.TRIANGLES,0,3)})}
+const pts=new Map();let panBtn=false;
+function pan(dx,dy){const b=basis(),s=2*cam.dist/(2.2*Math.min(cv.clientWidth,cv.clientHeight));cam.t=cam.t.map((x,i)=>x-b.RI[i]*dx*s+b.UP[i]*dy*s)}
+function zoom(f){cam.dist=Math.min(32,Math.max(1.8,cam.dist*f))}
+cv.oncontextmenu=e=>e.preventDefault();
+cv.onpointerdown=e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);panBtn=e.button>0||e.shiftKey;cv.setPointerCapture(e.pointerId)};
+cv.onpointerup=cv.onpointercancel=e=>pts.delete(e.pointerId);
+cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;const c=[e.clientX,e.clientY];
+ if(pts.size==1){const dx=c[0]-o[0],dy=c[1]-o[1];if(panBtn)pan(dx,dy);else{cam.yaw-=dx*.008;cam.pit=Math.min(1.55,Math.max(shape?-1.55:.08,cam.pit+dy*.008))}}
+ else if(pts.size==2){const q=[...pts].find(x=>x[0]!=e.pointerId)[1],d0=Math.hypot(o[0]-q[0],o[1]-q[1]),d1=Math.hypot(c[0]-q[0],c[1]-q[1]);if(d0&&d1)zoom(d0/d1);pan((c[0]-o[0])/2,(c[1]-o[1])/2)}
+ pts.set(e.pointerId,c);draw()};
+cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001));draw()};
+$('reset').onclick=()=>{cam=home();draw()};
+for(const b of document.querySelectorAll('[data-s]'))b.onclick=()=>{shape=+b.dataset.s;document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x==b));cam=home();draw()};
+addEventListener('resize',draw);
+function labels(){document.querySelectorAll('input[type=range]').forEach(r=>{const o=r.previousElementSibling.querySelector('output');if(!o)return;
+ o.value=r.id=='dep'?(+r.value).toFixed(3):r.id=='ao'?(+r.value).toFixed(2):r.value+(r.id[0]=='l'?'°':'')})}
+for(const i of['mode','on','sh','df','laz','lel'])$(i).addEventListener('input',()=>{labels();draw()});
+for(const i of['src','inv','auto','con','blur','fg'])$(i).addEventListener('input',()=>{labels();build()});
+for(const i of['dep','ao'])$(i).addEventListener('input',()=>{labels();encode()});
+for(const b of document.querySelectorAll('#interp button'))b.onclick=()=>{setInterp(b.dataset.i);encode()};
+for(const[id,r]of[['fa','a'],['fn','n'],['fh','h']])$(id).onchange=e=>{const f=e.target.files[0];if(f)loose([f],r)};
+$('save').onclick=async()=>{const e=await fullE();if(!e)return;const a=document.createElement('a');a.href=URL.createObjectURL(await png(e));a.download=normName+'_pom.png';a.click()};
+let docDone=false;
+function fillDocs(){
+ if(docDone)return;docDone=true;
+ $('docglsl').textContent=POM.trim();
+ const hx=v=>'0x'+v.toString(16).toUpperCase().padStart(8,'0'),c={bi:1,dep:.15,ao:.5};
+ const code=0,bx=1,by=2,p=code|bx<<3|by<<9,a=headerWord(code,bx,by),b=configWord(c),cfg=b&0x1FFFF;
+ const rows=[[0,1,2,3].map(r=>[...Array(8)].map((_,x)=>{const i=r*8+x;return 252|((b>>>i&1)<<1)|(a>>>i&1)}).join(' '))];
+ $('docex').innerHTML=`<div class="tw"><table>
+<tr><th>Word A payload</th><td><code>${hx(p)}</code> = code 0 | block x 1 &lt;&lt; 3 | block y 2 &lt;&lt; 9</td></tr>
+<tr><th>Word A</th><td><code>${hx(a)}</code> (check <code>0x${(a>>>16).toString(16).toUpperCase()}</code>)</td></tr>
+<tr><th>Depth / AO bytes</th><td><code>${depthByte(c.dep)}</code> and <code>${q8(c.ao)}</code></td></tr>
+<tr><th>Word B</th><td><code>${hx(b)}</code> (settings <code>${hx(cfg)}</code>, check <code>0x${(b>>>24).toString(16).toUpperCase()}</code>)</td></tr>
+</table></div>
+<p>Alpha values of the 8 × 4 block, row by row:</p>
+<pre><code>${rows[0].join('\n')}</code></pre>`}
+$('docbtn').onclick=()=>{fillDocs();$('doc').classList.add('on');$('doc').scrollTop=0};
+$('docx').onclick=()=>$('doc').classList.remove('on');
+addEventListener('keydown',e=>{if(e.key=='Escape')$('doc').classList.remove('on')});
+let pack=null,items=[],cur=null,Afull=null,Nfull=null,Hfull=null,frame=0,nF=1,ver=0,cache=[],playT=null,tok=0,scanTok=0,scanMsg='',normName='normal';
+const DEF={src:'nrm',con:1,blur:0,auto:true,inv:false,fg:false,dep:.15,ao:.5,bi:1},CTL=['src','con','blur','auto','inv','fg','dep','ao'];
+const fc=im=>im&&im.h>im.w?Math.max(1,Math.floor(im.h/im.w)):1;                 // flipbook: frames are stacked square tiles
+const crop=(im,f)=>({w:im.w,h:im.w,d:im.d.subarray(f*im.w*im.w*4,(f+1)*im.w*im.w*4)});
+const pick=(im,f)=>im?(fc(im)>1?crop(im,f%fc(im)):im):null;
+const nfr=()=>Math.max(fc(Afull),fc(Nfull));
+const hasPom=n=>{if(!n||n.w<16||n.w>512||n.w&(n.w-1)||n.h<4)return false;const[a,b]=words(n,0,0);return a==headerWord(Math.log2(n.w)-4,0,0)&&b>>>24==cfgCheck(b&0x1FFFF)};
+const u16=(v,o)=>v.getUint16(o,true),u32=(v,o)=>v.getUint32(o,true);
+function readZip(buf){const v=new DataView(buf);let e=buf.byteLength-22;while(e>=0&&u32(v,e)!=0x06054b50)e--;if(e<0)throw Error('not a zip archive');
+ const n=u16(v,e+10),td=new TextDecoder(),out=[];let p=u32(v,e+16);
+ for(let i=0;i<n&&u32(v,p)==0x02014b50;i++){const nl=u16(v,p+28),el=u16(v,p+30),cl=u16(v,p+32);
+  out.push({name:td.decode(new Uint8Array(buf,p+46,nl)),method:u16(v,p+10),crc:u32(v,p+16),csize:u32(v,p+20),usize:u32(v,p+24),off:u32(v,p+42)});p+=46+nl+el+cl}
+ return out}
+const rawOf=(buf,e)=>{const v=new DataView(buf);return new Uint8Array(buf,e.off+30+u16(v,e.off+26)+u16(v,e.off+28),e.csize)};
+async function inflate(buf,e){const r=rawOf(buf,e);if(e.method==0)return r;if(e.method!=8)throw Error('unsupported compression');
+ return new Uint8Array(await new Response(new Blob([r]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
+const CT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^c>>>1:c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=~0;for(let i=0;i<b.length;i++)c=CT[(c^b[i])&255]^c>>>8;return~c>>>0};
+function writeZip(list){const te=new TextEncoder(),parts=[],cd=[];let off=0,cs=0;
+ for(const e of list){const nm=te.encode(e.name),h=new DataView(new ArrayBuffer(30)),c=new DataView(new ArrayBuffer(46));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(8,e.method,true);h.setUint16(12,0x21,true);
+  h.setUint32(14,e.crc,true);h.setUint32(18,e.data.length,true);h.setUint32(22,e.usize,true);h.setUint16(26,nm.length,true);parts.push(h,nm,e.data);
+  c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x800,true);c.setUint16(10,e.method,true);c.setUint16(14,0x21,true);
+  c.setUint32(16,e.crc,true);c.setUint32(20,e.data.length,true);c.setUint32(24,e.usize,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);cd.push(c,nm);
+  off+=30+nm.length+e.data.length;cs+=46+nm.length}
+ const t=new DataView(new ArrayBuffer(22));t.setUint32(0,0x06054b50,true);t.setUint16(8,list.length,true);t.setUint16(10,list.length,true);t.setUint32(12,cs,true);t.setUint32(16,off,true);
+ return new Blob([...parts,...cd,t],{type:'application/zip'})}
+const BL='textures/blocks/',SET=/[._]texture_set\.json$/i,lc=x=>x.toLowerCase();
+const cleanJson=t=>t.replace(/^\uFEFF/,'').replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm,'').replace(/,(\s*[}\]])/g,'$1');
+function parseColor(c){if(Array.isArray(c)&&c.length>=3)return[c[0],c[1],c[2],c[3]??255].map(x=>Math.max(0,Math.min(255,x|0)));
+ if(typeof c=='string'){const m=/^#?([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(c);if(m)return[0,2,4].map(i=>parseInt(m[1].substr(i,2),16)).concat(m[2]?parseInt(m[2],16):255)}return null}
+async function openPack(file){
+ let buf,all;
+ try{buf=await file.arrayBuffer();all=readZip(buf)}catch(e){alert('Could not open '+file.name+': '+e.message);return}
+ const ents=all.filter(e=>!e.name.endsWith('/')),map=new Map(ents.map(e=>[lc(e.name),e])),blocks=ents.filter(e=>lc(e.name).includes(BL)),used=new Set(),list=[];
+ const find=(root,dir,n)=>{n=String(n).replace(/\.(png|tga|jpe?g)$/i,'');for(const c of[dir+n,root+n,root+BL+n]){const e=map.get(lc(c+'.png'));if(e)return e}return null};
+ const where=e=>{const i=lc(e.name).indexOf(BL),dir=e.name.slice(0,e.name.lastIndexOf('/')+1);return{root:e.name.slice(0,i),dir,rel:dir.slice(i+BL.length)}};
+ for(const e of blocks.filter(e=>SET.test(e.name))){
+  let j;try{j=JSON.parse(cleanJson(new TextDecoder().decode(await inflate(buf,e))))['minecraft:texture_set']}catch(_){continue}
+  if(!j)continue;
+  const w=where(e),ref=k=>typeof j[k]=='string'?find(w.root,w.dir,j[k]):null;
+  const it={name:w.rel+e.name.slice(w.dir.length).replace(SET,''),albedo:ref('color'),color:typeof j.color!='string'?parseColor(j.color):null,normal:ref('normal'),height:ref('heightmap'),set:e.name};
+  for(const k of['albedo','normal','height'])if(it[k])used.add(lc(it[k].name));const m=ref('metalness_emissive_roughness');if(m)used.add(lc(m.name));
+  if(it.normal)list.push(it)}
+ for(const e of blocks)if(/\.png$/i.test(e.name)&&!used.has(lc(e.name))&&!/_(normal|mer|heightmap|height)\.png$/i.test(e.name)){
+  const w=where(e),base=e.name.slice(w.dir.length).replace(/\.png$/i,'');
+  const nrm=find(w.root,w.dir,base+'_normal');if(nrm)list.push({name:w.rel+base,albedo:e,color:null,normal:nrm,height:find(w.root,w.dir,base+'_heightmap')||find(w.root,w.dir,base+'_height')})}
+ if(!list.length){alert('No textures with a normal map found under textures/blocks in '+file.name+'.');return}
+ list.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+ const grp=new Map();for(const it of list){it.stamp=0;const k=it.normal.name;if(!grp.has(k))grp.set(k,[]);grp.get(k).push(it);it.link=grp.get(k)}
+ stopPlay();pack={name:file.name,buf,all};items=list;cur=null;
+ document.body.classList.add('pack');$('pname').textContent=file.name;$('pname').title=file.name;$('q').value='';$('flt').value='';
+ renderList();scanAll();select(items[0])}
+const rd=async e=>e?readFile(new Blob([await inflate(pack.buf,e)],{type:'image/png'})):null;
+function paint(it){if(!it.el)return;it.el.classList.toggle('sel',it==cur);
+ it.el.querySelector('small').textContent=(it.res?it.res+' px':'')+(it.link&&it.link.length>1?' · shared normal':'')+(it.frames>1?` · ${it.frames} frames`:'');
+ it.el.querySelector('.bg').innerHTML=(it.settings?'<i class="e" title="Edited in this session">EDITED</i>':'')+(it.pom?'<i title="This normal map already contains POM data">POM</i>':'')}
+function mkEl(it){const el=document.createElement('div');el.className='it';el.innerHTML='<canvas width="40" height="40"></canvas><div class="nm"><b></b><small></small></div><div class="bg"></div>';
+ el.querySelector('b').textContent=it.name;el.title=it.name;el.onclick=()=>select(it);it.el=el;paint(it)}
+function renderList(){const q=lc($('q').value.trim()),f=$('flt').value,L=$('list');L.replaceChildren();
+ for(const it of items){const ed=!!(it.settings||it.pom);
+  if(q&&!lc(it.name).includes(q)||f=='ed'&&!ed||f=='un'&&ed)continue;
+  if(!it.el)mkEl(it);L.append(it.el)}counts()}
+function counts(){const e=items.filter(i=>i.settings).length;
+ $('cnt').textContent=`${items.length} textures · ${e} edited${scanMsg}`;
+ $('xp').disabled=!items.some(i=>i.settings&&i.normal);$('xp').textContent=e?`Export .mcpack (${e})`:'Export .mcpack'}
+function markSel(){for(const it of items)if(it.el){const s=it==cur;if(it.el.classList.contains('sel')!=s)it.el.classList.toggle('sel',s);if(s)it.el.scrollIntoView({block:'nearest'})}}
+async function scanAll(){const my=++scanTok;let n=0;
+ for(const it of items){if(my!=scanTok)return;if(!it.el)mkEl(it);
+  try{const c=it.el.querySelector('canvas').getContext('2d');c.imageSmoothingEnabled=false;
+   if(it.albedo){const b=await createImageBitmap(new Blob([await inflate(pack.buf,it.albedo)]));it.res=b.width;it.frames=fc({w:b.width,h:b.height});c.drawImage(b,0,0,b.width,Math.min(b.height,b.width),0,0,40,40)}
+   else if(it.color){c.fillStyle=`rgba(${it.color.join(',')})`;c.fillRect(0,0,40,40)}
+   if(it.normal){const nm=await rd(it.normal);it.pom=hasPom(nm);if(!it.res){it.res=nm.w;it.frames=fc(nm)}}
+  }catch(_){}
+  paint(it);if(++n%20==0){scanMsg=` · scanning ${n}/${items.length}`;counts();await new Promise(r=>setTimeout(r))}}
+ scanMsg='';counts();if($('flt').value)renderList()}
+$('q').oninput=renderList;$('flt').onchange=renderList;
+$('list').onkeydown=e=>{if(e.key!='ArrowDown'&&e.key!='ArrowUp')return;e.preventDefault();
+ const v=[...$('list').children],i=v.indexOf(cur&&cur.el),t=v[Math.max(0,Math.min(v.length-1,i+(e.key=='ArrowDown'?1:-1)))];if(t)t.click()};
+const snap=()=>{const o={bi:getCfg().bi};for(const i of CTL)o[i]=$(i).type=='checkbox'?$(i).checked:$(i).value;return o};
+function applyCtl(v){for(const i of CTL){if($(i).type=='checkbox')$(i).checked=v[i];else $(i).value=v[i]}setInterp(v.bi);labels()}
+const setLbl=(id,n)=>{$(id).value='';$(id).nextElementSibling.textContent=n||'Choose PNG'};
+async function select(it,committed){
+ const my=++tok;stopPlay();cur=it;markSel();$('st').textContent='Loading…';
+ let a,n,h;
+ try{[a,n,h]=await Promise.all([it.albedo?rd(it.albedo):it.color?{w:1,h:1,d:Uint8Array.from(it.color)}:null,rd(it.normal),rd(it.height)])}
+ catch(e){$('st').textContent='Could not read textures: '+e.message;return false}
+ if(my!=tok)return false;
+ Afull=a;Nfull=n;Hfull=h;frame=0;nF=nfr();cache=[];ver++;
+ normName=it.normal?it.normal.name.split('/').pop().replace(/\.png$/i,''):it.name.split('/').pop()+'_normal';
+ setLbl('fa',it.albedo?.name.split('/').pop());setLbl('fn',it.normal?.name.split('/').pop());setLbl('fh',it.height?.name.split('/').pop());
+ N=pick(n,0);
+ const v=(!committed&&it.draft)||it.settings;
+ if(v)applyCtl(v);else{applyCtl({...DEF,src:h?'file':'nrm'});syncFromHeader()}
+  setFrame(0);return true}
+function edit(){ver++;cache=[];if(cur){const v=snap();cur.draft=cur.settings&&JSON.stringify(v)==JSON.stringify(cur.settings)?null:v;updApply()}}
+function updApply(){$('applybar').style.display=cur?'block':'none';if(!cur)return;$('apply').disabled=!E;
+ const n=cur.link?cur.link.length-1:0,sh=n?` ${n} other texture${n>1?'s use':' uses'} the same normal map file, so ${n>1?'they are':'it is'} marked too.`:'';
+ $('astat').textContent=(cur.draft?'Unapplied changes. The preview shows them, but the texture is not updated yet.':cur.settings?'Applied. This texture is marked as edited.':'Not applied yet. Press Apply to mark this texture as edited.')+sh}
+let stampN=0;
+$('apply').onclick=()=>{if(!cur||!E)return;const v=snap(),st=++stampN;for(const x of cur.link||[cur]){x.settings=v;x.draft=null;x.stamp=st;paint(x)}counts();updApply()};
+$('side').addEventListener('input',e=>{if(CTL.includes(e.target.id))edit()});
+$('interp').addEventListener('click',edit);
+function setFrame(f){frame=f;const c=cache[f];
+ if(c&&c.ver==ver){({A,N,H,E,HB,err}=c.s);show()}
+ else{A=pick(Afull,f);N=pick(Nfull,f);H=pick(Hfull,f);build();cache[f]={ver,s:{A,N,H,E,HB,err}}}
+ ui()}
+function ui(){document.body.classList.toggle('ready',!!(A||N));$('welcome').style.display=(A||N)?'none':'';
+ $('anim').style.display=nF>1?'flex':'none';$('fr').max=nF-1;$('fr').value=frame;$('frl').textContent=(frame+1)+'/'+nF;
+ $('save').textContent=Nfull&&fc(Nfull)>1?`Download normal map (${fc(Nfull)} frames)`:'Download normal map'}
+function stopPlay(){clearInterval(playT);playT=null;$('play').textContent='Play'}
+$('play').onclick=()=>{if(playT)return stopPlay();$('play').textContent='Pause';playT=setInterval(()=>setFrame((frame+1)%nF),1000/+$('fps').value)};
+$('fr').oninput=()=>{stopPlay();setFrame(+$('fr').value)};
+$('fps').onchange=()=>{if(playT){stopPlay();$('play').onclick()}};
+async function fullE(){const n=Nfull?fc(Nfull):1;if(n<2)return E;
+ const keep=frame,fs=[];
+ for(let f=0;f<n;f++){setFrame(f);if(!E){setFrame(keep);alert('Frame '+(f+1)+' failed: '+(err||'invalid'));return null}fs.push(E)}
+ setFrame(keep);const w=fs[0].w,d=new Uint8Array(w*w*4*n);fs.forEach((e,i)=>d.set(e.d,i*w*w*4));return{w,h:w*n,d}}
+async function loose(fs,role){
+ stopPlay();cur=null;markSel();let gotN=false;
+ for(const f of fs){let im;try{im=await readFile(f)}catch(_){alert('Could not read '+f.name);continue}
+  const r=role||(/_normal\.png$/i.test(f.name)?'n':/_height(map)?\.png$/i.test(f.name)?'h':'a');
+  if(r=='n'){Nfull=im;gotN=true;normName=f.name.replace(/\.png$/i,'')}else if(r=='h'){Hfull=im;$('src').value='file'}else Afull=im;
+  setLbl({a:'fa',n:'fn',h:'fh'}[r],f.name)}
+ frame=0;nF=nfr();cache=[];ver++;N=pick(Nfull,0);if(gotN)syncFromHeader();setFrame(0)}
+$('xp').onclick=async()=>{
+ const ed=[...new Map(items.filter(i=>i.settings&&i.normal).sort((a,b)=>a.stamp-b.stamp).map(i=>[i.normal.name,i])).values()],keep=cur,rep=new Map(),bad=[],btn=$('xp');btn.disabled=true;let k=0;
+ for(const it of ed){btn.textContent=`Encoding ${++k}/${ed.length}…`;await new Promise(r=>setTimeout(r));
+  const e=await select(it,true)?await fullE():null;if(!e){bad.push(it.name);continue}rep.set(it.normal.name,new Uint8Array(await(await png(e)).arrayBuffer()))}
+ if(bad.length)alert('These textures could not be encoded and were left unchanged:\n'+bad.join('\n'));
+ const out=pack.all.map(e=>rep.has(e.name)?(d=>({name:e.name,method:0,crc:crc32(d),usize:d.length,data:d}))(rep.get(e.name)):{name:e.name,method:e.method,crc:e.crc,usize:e.usize,data:e.name.endsWith('/')?new Uint8Array():rawOf(pack.buf,e)});
+ const a=document.createElement('a');a.href=URL.createObjectURL(writeZip(out));a.download=pack.name.replace(/\.\w+$/,'')+'_pom.mcpack';a.click();
+ if(keep)select(keep);counts()};
+$('wpack').onclick=$('op').onclick=()=>$('fpack').click();$('fpack').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openPack(f)};
+$('wpng').onclick=()=>$('fm').click();$('fm').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)loose(f)};
+let dragN=0;const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+addEventListener('dragenter',e=>{if(hasFiles(e)){dragN++;document.body.classList.add('drag')}});
+addEventListener('dragleave',e=>{if(hasFiles(e)&&--dragN<=0){dragN=0;document.body.classList.remove('drag')}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dragN=0;document.body.classList.remove('drag');const f=[...e.dataTransfer.files],p=f.find(x=>/\.(mcpack|zip|mcaddon)$/i.test(x.name));
+ if(p)openPack(p);else{const g=f.filter(x=>/\.png$/i.test(x.name));if(g.length)loose(g)}});
+labels();ui();show();
+</script></body></html>
