@@ -651,7 +651,7 @@ $('docx').onclick=()=>$('doc').classList.remove('on');
 addEventListener('keydown',e=>{if(e.key=='Escape')$('doc').classList.remove('on')});
 let pack=null,items=[],cur=null,Afull=null,Nfull=null,Hfull=null,frame=0,nF=1,ver=0,cache=[],playT=null,tok=0,scanTok=0,scanMsg='',normName='normal';
 const DEF={src:'nrm',con:1,blur:0,auto:true,inv:false,fg:false,dep:.15,ao:.5,bi:1},CTL=['src','con','blur','auto','inv','fg','dep','ao'];
-const fc=im=>im&&im.h>im.w?Math.max(1,Math.floor(im.h/im.w)):1;                 // flipbook: frames are stacked square tiles
+const fc=im=>im&&im.h>im.w?Math.max(1,Math.floor(im.h/im.w)):1;
 const crop=(im,f)=>({w:im.w,h:im.w,d:im.d.subarray(f*im.w*im.w*4,(f+1)*im.w*im.w*4)});
 const pick=(im,f)=>im?(fc(im)>1?crop(im,f%fc(im)):im):null;
 const nfr=()=>Math.max(fc(Afull),fc(Nfull));
@@ -790,5 +790,6 @@ addEventListener('dragleave',e=>{if(hasFiles(e)&&--dragN<=0){dragN=0;document.bo
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();dragN=0;document.body.classList.remove('drag');const f=[...e.dataTransfer.files],p=f.find(x=>/\.(mcpack|zip|mcaddon)$/i.test(x.name));
  if(p)openPack(p);else{const g=f.filter(x=>/\.png$/i.test(x.name));if(g.length)loose(g)}});
+addEventListener('beforeunload',e=>{if(pack||Afull||Nfull||Hfull){e.preventDefault();e.returnValue=''}});
 labels();ui();show();
 </script></body></html>
