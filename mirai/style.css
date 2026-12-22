@@ -60,7 +60,7 @@ body {
   max-width: none;
   object-fit: cover;
   object-position: 50% 35%;
-  filter: blur(8px) saturate(1.05);
+  filter: blur(4px) saturate(1.05);
 }
 
 
@@ -112,11 +112,8 @@ a:hover {
   z-index: -1;
   background: linear-gradient(
     to bottom,
-    rgba(19, 19, 20, 0.05) 0%,
-                              rgba(19, 19, 20, 0.05) 28%,
-                              rgba(19, 19, 20, 0.6) 62%,
-                              rgba(19, 19, 20, 0.93) 85%,
-                              var(--bg) 100%
+    rgba(19, 19, 20, 0.0) 0%,
+    var(--bg) 100%
   );
   pointer-events: none;
 }
@@ -143,9 +140,7 @@ h1 {
   line-height: 0.82;
   letter-spacing: -0.055em;
   margin-left: -0.04em;
-  text-shadow:
-  0 2px 6px rgba(0, 0, 0, 0.45),
-  0 6px 32px rgba(0, 0, 0, 0.55);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 6px 32px rgba(0, 0, 0, 0.55);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -642,6 +637,7 @@ li + li {
   overflow: hidden;
   padding-top: clamp(14rem, 36vw, 28rem);
   padding-bottom: 2.5rem;
+  border-top: 1px solid var(--line);
 }
 
 .site-footer::after {
@@ -651,10 +647,8 @@ li + li {
   z-index: -1;
   background: linear-gradient(
     to bottom,
-    var(--bg) 0%,
-                              rgba(19, 19, 20, 0.05) 28%,
-                              rgba(19, 19, 20, 0.6) 62%,
-                              rgba(19, 19, 20, 0.93) 100%
+    rgba(19, 19, 20, 1.0) 0%,
+    rgba(19, 19, 20, 0.5) 100%
   );
 }
 
