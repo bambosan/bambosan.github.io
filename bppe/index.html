@@ -37,7 +37,7 @@ button:disabled{color:#666;cursor:default;background:#242424}
 button.main{background:#d4d4d4;color:#141414;border-color:#d4d4d4;font-weight:600}button.main:hover{background:#eee}
 button.main:disabled{background:#242424;color:#666;border-color:#3c3c3c}
 .file{display:flex;align-items:center;white-space:nowrap;overflow:hidden}
-.file input{display:none}
+.file{position:relative}.file input{position:absolute;opacity:0;width:1px;height:1px}.file:focus-within{outline:2px solid #d4d4d4}
 input[type=range]{appearance:none;width:100%;height:16px;margin:0;background:transparent}
 input[type=range]::-webkit-slider-runnable-track{height:2px;background:#3c3c3c}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:16px;margin-top:-7px;background:#bdbdbd}
@@ -104,7 +104,9 @@ body.pack #lib{display:flex}
 #drop{position:fixed;inset:8px;border:2px dashed #888;background:#14141499;z-index:20;display:none;place-items:center;font-size:16px;pointer-events:none}body.drag #drop{display:grid}
 @media(max-width:700px){#lib{width:auto;max-height:45vh;border-right:0}#anim{bottom:34px}}
 body:not(.ready) #side{display:none}
-#applybar{position:sticky;bottom:0;display:none;background:#1e1e1e;border-top:1px solid #333;padding:12px 16px}
+#foot{position:sticky;bottom:0;background:#1e1e1e;border-top:1px solid #333;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+#applybar{display:none}body.pack #opside{display:none}#opside{margin-top:12px}
+@media(max-width:700px){#side{overflow:visible}}
 #astat{font-size:11px;color:#8a8a8a;line-height:1.4;margin-bottom:8px}
 </style></head><body>
 <div id="lib">
@@ -116,8 +118,9 @@ body:not(.ready) #side{display:none}
 <div id="side">
 <header>Bedrock PBR POM Embedder</header>
 <section><h3>TEXTURE FILES</h3>
- <div class="f"><div class="l">Albedo</div><label class="file"><input type="file" id="fa" accept="image/png"><span>Choose PNG</span></label></div>
+ <div class="f"><div class="l">Albedo</div><label class="file"><input type="file" id="fa" accept="image/png"><span>White (default), choose PNG</span></label></div>
  <div class="f"><div class="l">Normal map</div><label class="file"><input type="file" id="fn" accept="image/png"><span>Choose PNG</span></label></div>
+ <button id="opside">Open resource pack (.mcpack)</button>
 </section>
 <section><h3>HEIGHT</h3>
  <div class="f"><div class="l">Source</div><select id="src"><option value="nrm">From normal map</option><option value="file">Heightmap file</option><option value="lum">Albedo luminance</option><option value="enc">Already encoded (keep blue)</option></select></div>
@@ -134,9 +137,10 @@ body:not(.ready) #side{display:none}
  <div class="f"><div class="l">Height sampling</div><div class="seg" id="interp"><button data-i="0">Nearest</button><button data-i="1" class="on">Bilinear</button></div></div>
  <div class="f"><div class="l">Depth<output></output></div><input type="range" id="dep" min=".05" max=".25" step=".0005" value=".15"></div>
  <div class="f"><div class="l">AO intensity<output></output></div><input type="range" id="ao" min="0" max="1" step=".002" value=".5"></div>
+ <div class="hint">AO (ambient occlusion) darkens the deeper parts of the surface.</div>
 </section>
 <section><h3>PREVIEW</h3>
- <div class="f"><div class="l">Display</div><select id="mode"><option value="0">Shaded</option><option value="1">Albedo</option><option value="2">Height</option><option value="3">Self-shadow</option><option value="5">Ambient occlusion</option><option value="4">Header bits (A red, B green)</option></select></div>
+ <div class="f"><div class="l">Display</div><select id="mode"><option value="0">Shaded</option><option value="1">Albedo</option><option value="2">Height</option><option value="3">Self-shadow</option><option value="5">Ambient occlusion</option><option value="4">Header data (debug view)</option></select></div>
  <label class="c"><input type="checkbox" id="on" checked>POM</label>
  <label class="c"><input type="checkbox" id="sh" checked>Self-shadow</label>
  <label class="c"><input type="checkbox" id="df" checked>Diffuse</label>
@@ -145,11 +149,11 @@ body:not(.ready) #side{display:none}
 </section>
 <section><h3>OUTPUT</h3>
  <div id="th"><div><canvas id="ca"></canvas>Normal</div><div><canvas id="ch"></canvas>Height (B)</div><div><canvas id="ce"></canvas>Header (A)</div></div>
+ <div class="hint">Height is stored in the blue channel. The header, in the alpha channel, holds the settings the shader reads.</div>
  <div id="st"></div>
- <button id="save">Download normal map</button>
  <div class="row"><button id="docbtn">Format documentation</button></div>
 </section>
-<div id="applybar"><div id="astat"></div><button class="main" id="apply">Apply</button></div>
+<div id="foot"><div id="applybar"><div id="astat"></div><button class="main" id="apply">Save to this texture</button></div><button id="save">Download normal map</button></div>
 </div>
 <div id="view"><canvas id="gl"></canvas>
  <div id="bar"><div class="seg"><button data-s="0" class="on">Plane</button><button data-s="1">Cube</button></div><button id="reset">Reset view</button></div>
@@ -158,7 +162,8 @@ body:not(.ready) #side{display:none}
  <div id="welcome"><div class="card"><h2>Bedrock PBR POM Embedder</h2>
   <p>Embed parallax-occlusion height and settings into Bedrock normal maps.</p>
   <button class="main" id="wpack">Open resource pack (.mcpack)</button>
-  <button id="wpng">Load PNG textures</button>
+  <button id="wpng">Load PNG normal texture</button>
+  <button id="wdoc">Format documentation</button>
   <p style="font-size:11px">Or drop a .mcpack or PNG files anywhere. A pack is read from <code>textures/blocks</code> using its <code>.texture_set.json</code> files (or <code>_normal</code> naming). Everything stays in your browser.</p></div></div>
  <input type="file" id="fpack" accept=".mcpack,.zip,.mcaddon" hidden><input type="file" id="fm" accept="image/png" multiple hidden>
 </div>
@@ -551,7 +556,7 @@ function show(){
  if(E){const r=header(E);bad=r.ok!=r.t;
   m=bad?`Header invalid: ${r.ok}/${r.t} blocks match`:`Header OK · ${r.res}x${r.res}\n${r.cfg&1?'bilinear':'nearest'} · depth ${depthOf(r.cfg>>>1&255).toFixed(3)} · AO ${((r.cfg>>>9&255)/255).toFixed(2)}`}
  $('st').textContent=m;$('st').className=bad?'bad':'';$('save').disabled=!E||bad;updApply();
- if(E){tN=tex(tN,E);tA=tex(tA,A||{w:1,h:1,d:new Uint8Array([160,160,160,255])})}
+ if(E){tN=tex(tN,E);tA=tex(tA,A||{w:1,h:1,d:new Uint8Array([255,255,255,255])})}
  draw()}
 const VS=`#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
@@ -669,6 +674,7 @@ function fillDocs(){
 <p>Alpha values of the 8 × 4 block, row by row:</p>
 <pre><code>${rows[0].join('\n')}</code></pre>`}
 $('docbtn').onclick=()=>{fillDocs();$('doc').classList.add('on');$('doc').scrollTop=0};
+$('wdoc').onclick=$('docbtn').onclick;
 $('docx').onclick=()=>$('doc').classList.remove('on');
 addEventListener('keydown',e=>{if(e.key=='Escape')$('doc').classList.remove('on')});
 let pack=null,items=[],cur=null,Afull=null,Nfull=null,Hfull=null,frame=0,nF=1,ver=0,cache=[],playT=null,tok=0,scanTok=0,scanMsg='',normName='normal';
@@ -752,7 +758,7 @@ $('list').onkeydown=e=>{if(e.key!='ArrowDown'&&e.key!='ArrowUp')return;e.prevent
  const v=[...$('list').children],i=v.indexOf(cur&&cur.el),t=v[Math.max(0,Math.min(v.length-1,i+(e.key=='ArrowDown'?1:-1)))];if(t)t.click()};
 const snap=()=>{const o={bi:getCfg().bi};for(const i of CTL)o[i]=$(i).type=='checkbox'?$(i).checked:$(i).value;return o};
 function applyCtl(v){for(const i of CTL){if($(i).type=='checkbox')$(i).checked=v[i];else $(i).value=v[i]}setInterp(v.bi);labels()}
-const setLbl=(id,n)=>{$(id).value='';$(id).nextElementSibling.textContent=n||'Choose PNG'};
+const setLbl=(id,n)=>{$(id).value='';$(id).nextElementSibling.textContent=n||(id=='fa'?'White (default), choose PNG':'Choose PNG')};
 async function select(it,committed){
  const my=++tok;stopPlay();cur=it;markSel();$('st').textContent='Loading…';
  let a,n,h;
@@ -769,7 +775,7 @@ async function select(it,committed){
 function edit(){ver++;cache=[];if(cur){const v=snap();cur.draft=cur.settings&&JSON.stringify(v)==JSON.stringify(cur.settings)?null:v;updApply()}}
 function updApply(){$('applybar').style.display=cur?'block':'none';if(!cur)return;$('apply').disabled=!E;
  const n=cur.link?cur.link.length-1:0,sh=n?` ${n} other texture${n>1?'s use':' uses'} the same normal map file, so ${n>1?'they are':'it is'} marked too.`:'';
- $('astat').textContent=(cur.draft?'Unapplied changes. The preview shows them, but the texture is not updated yet.':cur.settings?'Applied. This texture is marked as edited.':'Not applied yet. Press Apply to mark this texture as edited.')+sh}
+ $('astat').textContent=(cur.draft?'Unsaved changes. The preview shows them, but they are not saved to this texture yet.':cur.settings?'Saved. This texture will be included in the exported pack.':'Not saved yet. Save to include this texture in the exported pack.')+sh}
 let stampN=0;
 $('apply').onclick=()=>{if(!cur||!E)return;const v=snap(),st=++stampN;for(const x of cur.link||[cur]){x.settings=v;x.draft=null;x.stamp=st;paint(x)}counts();updApply()};
 $('side').addEventListener('input',e=>{if(CTL.includes(e.target.id))edit()});
@@ -804,8 +810,8 @@ $('xp').onclick=async()=>{
  const out=pack.all.map(e=>rep.has(e.name)?(d=>({name:e.name,method:0,crc:crc32(d),usize:d.length,data:d}))(rep.get(e.name)):{name:e.name,method:e.method,crc:e.crc,usize:e.usize,data:e.name.endsWith('/')?new Uint8Array():rawOf(pack.buf,e)});
  const a=document.createElement('a');a.href=URL.createObjectURL(writeZip(out));a.download=pack.name.replace(/\.\w+$/,'')+'_pom.mcpack';a.click();
  if(keep)select(keep);counts()};
-$('wpack').onclick=$('op').onclick=()=>$('fpack').click();$('fpack').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openPack(f)};
-$('wpng').onclick=()=>$('fm').click();$('fm').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)loose(f)};
+$('wpack').onclick=$('op').onclick=$('opside').onclick=()=>$('fpack').click();$('fpack').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openPack(f)};
+$('wpng').onclick=()=>$('fm').click();$('fm').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)loose(f,f.length==1&&!/_height(map)?\.png$/i.test(f[0].name)?'n':undefined)};
 let dragN=0;const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
 addEventListener('dragenter',e=>{if(hasFiles(e)){dragN++;document.body.classList.add('drag')}});
 addEventListener('dragleave',e=>{if(hasFiles(e)&&--dragN<=0){dragN=0;document.body.classList.remove('drag')}});
