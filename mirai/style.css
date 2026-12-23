@@ -635,7 +635,7 @@ li + li {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding-top: clamp(14rem, 36vw, 28rem);
+  padding-top: clamp(6rem, 15vw, 12rem);
   padding-bottom: 2.5rem;
   border-top: 1px solid var(--line);
 }
